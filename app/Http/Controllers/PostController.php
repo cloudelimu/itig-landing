@@ -17,6 +17,7 @@ class PostController extends Controller
             ->published()
             ->whereNotNull('category')
             ->where('category', '!=', '')
+            ->reorder()
             ->distinct()
             ->pluck('category')
             ->sort()
