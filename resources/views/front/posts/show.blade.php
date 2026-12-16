@@ -8,20 +8,20 @@
 @endif
 
 @section('content')
-    <article class="max-w-4xl mx-auto px-5 sm:px-8 pt-14 sm:pt-20 pb-16">
-        <div class="flex items-center gap-3 text-xs text-[#475569] mb-6">
-            <a href="{{ route('posts.index') }}" class="hover:text-[#134e6f] transition-colors">Réel &amp; Actus</a>
+    <article class="max-w-3xl mx-auto px-6 md:px-8 pt-14 md:pt-24 pb-20">
+        <nav aria-label="Fil d'Ariane" class="flex items-center gap-2.5 text-xs uppercase tracking-[0.12em] text-[#475569] mb-8">
+            <a href="{{ route('posts.index') }}" class="hover:text-[#134e6f] transition-colors py-1">Réel &amp; Actus</a>
             @if($post->category)
-                <span aria-hidden="true">/</span>
+                <x-icon name="chevron-right" class="w-3.5 h-3.5 text-[#475569]" />
                 <span class="text-[#2e7d32] font-medium">{{ $post->category }}</span>
             @endif
-        </div>
+        </nav>
 
-        <h1 class="font-display font-extrabold text-3xl sm:text-4xl lg:text-5xl tracking-tight text-[#134e6f] leading-[1.12]">
+        <h1 class="type-section sm:text-4xl font-bold text-[#134e6f]">
             {{ $post->title }}
         </h1>
 
-        <div class="mt-6 flex flex-wrap items-center gap-4 text-xs text-[#475569] pb-8 border-b border-[#e3e8f0]">
+        <div class="mt-6 flex flex-wrap items-center gap-4 text-xs uppercase tracking-[0.12em] text-[#475569] pb-8 border-b border-[#e3e8f0]">
             @if($post->published_at)
                 <time datetime="{{ $post->published_at->toDateString() }}">
                     Publié le {{ $post->published_at->translatedFormat('d F Y') }}
@@ -36,44 +36,51 @@
         </div>
 
         @if($post->image_path)
-            <div class="mt-10 border border-[#e3e8f0] bg-white p-1.5">
-                <img
-                    src="{{ asset('storage/' . $post->image_path) }}"
-                    alt="{{ $post->title }}"
-                    class="w-full max-h-[540px] object-cover"
-                >
+            <div class="mt-10">
+                <x-editorial-frame
+                    :src="asset('storage/' . $post->image_path)"
+                    :alt="$post->title"
+                    aspect="aspect-[16/9]"
+                    :eager="true"
+                />
             </div>
         @endif
 
         @if($post->excerpt)
-            <p class="mt-10 text-lg text-[#1e293b] font-medium leading-relaxed">
+            <p class="mt-10 text-lg text-[#1e293b] font-medium leading-[1.65] max-w-[65ch]">
                 {{ $post->excerpt }}
             </p>
         @endif
 
         @if($post->body)
-            <div class="mt-8 text-base text-[#1e293b] leading-[1.8] whitespace-pre-line">
+            <div class="mt-8 text-base text-[#1e293b] leading-[1.75] whitespace-pre-line max-w-[65ch]">
                 {{ $post->body }}
             </div>
         @endif
     </article>
 
     @if($relatedPosts->isNotEmpty())
-        <section class="border-t border-[#e3e8f0] max-w-6xl mx-auto px-5 sm:px-8 py-14 sm:py-20">
-            <h2 class="font-display font-bold text-xl text-[#134e6f] mb-8">Autres publications</h2>
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-                @foreach($relatedPosts as $item)
-                    <article class="border border-[#e3e8f0] bg-white p-5 space-y-2">
-                        @if($item->published_at)
-                            <time class="text-xs text-[#475569]" datetime="{{ $item->published_at->toDateString() }}">
-                                {{ $item->published_at->translatedFormat('d M Y') }}
-                            </time>
-                        @endif
-                        <h3 class="font-display font-bold text-base text-[#111827]">
-                            <a href="{{ route('posts.show', $item->slug) }}" class="hover:text-[#134e6f]">{{ $item->title }}</a>
-                        </h3>
-                    </article>
-                @endforeach
+        <section class="border-t border-[#e3e8f0]">
+            <div class="max-w-7xl mx-auto px-6 md:px-12 py-16 md:py-24 space-y-10">
+                <x-section-header
+                    eyebrow="À lire également"
+                    title="Autres publications"
+                />
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                    @foreach($relatedPosts as $item)
+                        <article class="border-b border-[#e3e8f0] pb-6 space-y-2.5">
+                            @if($item->published_at)
+                                <time class="text-xs uppercase tracking-[0.12em] text-[#475569]" datetime="{{ $item->published_at->toDateString() }}">
+                                    {{ $item->published_at->translatedFormat('d M Y') }}
+                                </time>
+                            @endif
+                            <h3 class="font-display font-semibold text-base text-[#111827]">
+                                <a href="{{ route('posts.show', $item->slug) }}" class="hover:text-[#134e6f]">{{ $item->title }}</a>
+                            </h3>
+                        </article>
+                    @endforeach
+                </div>
             </div>
         </section>
     @endif

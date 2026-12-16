@@ -1,19 +1,44 @@
 document.documentElement.classList.add('js-ready');
 
 document.addEventListener('DOMContentLoaded', () => {
-    // 1. Mobile navigation drawer toggle
+    // 1. Mobile navigation drawer (accessible, Escape-dismissible, focus-managed)
     const toggleBtn = document.getElementById('mobile-menu-toggle');
     const drawer = document.getElementById('mobile-nav-drawer');
 
     if (toggleBtn && drawer) {
+        const setDrawerState = (open) => {
+            drawer.setAttribute('data-open', open ? 'true' : 'false');
+            drawer.setAttribute('aria-hidden', open ? 'false' : 'true');
+            toggleBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+            toggleBtn.setAttribute('aria-label', open ? 'Fermer le menu' : 'Ouvrir le menu');
+
+            const links = drawer.querySelectorAll('a');
+            links.forEach((link) => {
+                if (open) {
+                    link.removeAttribute('tabindex');
+                } else {
+                    link.setAttribute('tabindex', '-1');
+                }
+            });
+        };
+
+        // Initialize closed state cleanly for keyboard users
+        setDrawerState(false);
+
         toggleBtn.addEventListener('click', () => {
-            const isOpen = !drawer.classList.contains('hidden');
-            drawer.classList.toggle('hidden', isOpen);
-            toggleBtn.setAttribute('aria-expanded', String(!isOpen));
+            const isOpen = drawer.getAttribute('data-open') === 'true';
+            setDrawerState(!isOpen);
+        });
+
+        document.addEventListener('keydown', (event) => {
+            if (event.key === 'Escape' && drawer.getAttribute('data-open') === 'true') {
+                setDrawerState(false);
+                toggleBtn.focus();
+            }
         });
     }
 
-    // 2. Monumental Program Index (accessible, interruptible accordion)
+    // 2. Monumental Program Index (single-open accordion with smooth grid-rows transition)
     const programTriggers = document.querySelectorAll('[data-program-trigger]');
     programTriggers.forEach((trigger) => {
         trigger.addEventListener('click', () => {
@@ -23,20 +48,19 @@ document.addEventListener('DOMContentLoaded', () => {
 
             const isExpanded = trigger.getAttribute('aria-expanded') === 'true';
 
-            // Close others cleanly
             programTriggers.forEach((other) => {
                 if (other !== trigger) {
                     other.setAttribute('aria-expanded', 'false');
                     const otherPanelId = other.getAttribute('aria-controls');
                     const otherPanel = otherPanelId ? document.getElementById(otherPanelId) : null;
                     if (otherPanel) {
-                        otherPanel.classList.add('hidden');
+                        otherPanel.setAttribute('data-open', 'false');
                     }
                 }
             });
 
-            trigger.setAttribute('aria-expanded', String(!isExpanded));
-            panel.classList.toggle('hidden', isExpanded);
+            trigger.setAttribute('aria-expanded', isExpanded ? 'false' : 'true');
+            panel.setAttribute('data-open', isExpanded ? 'false' : 'true');
         });
     });
 
@@ -56,7 +80,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     }
                 });
             },
-            { threshold: 0.08, rootMargin: '0px 0px -30px 0px' }
+            { threshold: 0.06, rootMargin: '0px 0px -24px 0px' }
         );
 
         revealEls.forEach((el) => observer.observe(el));

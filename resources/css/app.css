@@ -19,8 +19,8 @@
     --color-itig-slate: #1e293b;
     --color-itig-muted: #475569;
 
-    --ease-out-expo: cubic-bezier(0.23, 1, 0.32, 1);
-    --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+    --ease-forge: cubic-bezier(0.22, 1, 0.36, 1);
+    --ease-tactile: cubic-bezier(0.23, 1, 0.32, 1);
 }
 
 @layer base {
@@ -40,16 +40,132 @@
 
     :focus-visible {
         outline: 2px solid #134e6f;
-        outline-offset: 3px;
+        outline-offset: 2px;
     }
 }
 
-/* Progressive enhancement scroll reveal (safe if JS disabled or reduced-motion) */
+/* Fluid monumental typography (PROMPT.md §1.A) */
+.type-hero {
+    font-family: var(--font-display);
+    font-size: clamp(2.25rem, 5vw, 4.5rem);
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+}
+
+.type-section {
+    font-family: var(--font-display);
+    font-size: clamp(1.5rem, 3vw, 2.75rem);
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+}
+
+/* Left-to-right scaleX nav underline without layout shift */
+.nav-link-line {
+    position: relative;
+}
+
+.nav-link-line::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -2px;
+    height: 1px;
+    background-color: #134e6f;
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.nav-link-line[data-active='true']::after {
+    transform: scaleX(1);
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .nav-link-line:hover::after {
+        transform: scaleX(1);
+    }
+
+    .program-row-title {
+        transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1), color 200ms ease;
+    }
+
+    .program-trigger:hover .program-row-title {
+        transform: translateX(0.5rem);
+        color: #134e6f;
+    }
+
+    .editorial-zoom {
+        transition: transform 600ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .group:hover .editorial-zoom {
+        transform: scale(1.015);
+    }
+}
+
+/* Smooth GPU-safe grid-template-rows accordion for Monumental Program Index */
+.program-panel {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows 300ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.program-panel[data-open='true'] {
+    grid-template-rows: 1fr;
+}
+
+.program-panel-inner {
+    overflow: hidden;
+    opacity: 0;
+    transform: translateY(-4px);
+    transition: opacity 240ms cubic-bezier(0.22, 1, 0.36, 1),
+                transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.program-panel[data-open='true'] .program-panel-inner {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+/* Plus-to-minus morph */
+.plus-vertical {
+    transform-origin: center;
+    transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1), opacity 180ms ease;
+}
+
+.program-trigger[aria-expanded='true'] .plus-vertical {
+    transform: rotate(90deg) scaleY(0);
+    opacity: 0;
+}
+
+/* Mobile drawer transition */
+.mobile-drawer {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows 280ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.mobile-drawer[data-open='true'] {
+    grid-template-rows: 1fr;
+}
+
+.mobile-drawer-inner {
+    overflow: hidden;
+    opacity: 0;
+    transition: opacity 200ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.mobile-drawer[data-open='true'] .mobile-drawer-inner {
+    opacity: 1;
+}
+
+/* Progressive scroll reveal (<= 450ms, safe without JS or under reduced-motion) */
 .js-ready [data-reveal] {
     opacity: 0;
-    transform: translateY(14px);
-    transition: opacity 650ms cubic-bezier(0.23, 1, 0.32, 1),
-                transform 650ms cubic-bezier(0.23, 1, 0.32, 1);
+    transform: translateY(10px);
+    transition: opacity 420ms cubic-bezier(0.22, 1, 0.36, 1),
+                transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .js-ready [data-reveal].is-visible {
@@ -61,9 +177,21 @@
     html {
         scroll-behavior: auto;
     }
+
+    .nav-link-line::after,
+    .program-row-title,
+    .editorial-zoom,
+    .program-panel,
+    .program-panel-inner,
+    .plus-vertical,
+    .mobile-drawer,
+    .mobile-drawer-inner,
+    .js-ready [data-reveal] {
+        transition: none !important;
+        transform: none !important;
+    }
+
     .js-ready [data-reveal] {
         opacity: 1 !important;
-        transform: none !important;
-        transition: none !important;
     }
 }
