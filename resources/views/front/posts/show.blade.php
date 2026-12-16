@@ -42,6 +42,7 @@
                     :alt="$post->title"
                     aspect="aspect-[16/9]"
                     :eager="true"
+                    class="rounded-[1.25rem]"
                 />
             </div>
         @endif

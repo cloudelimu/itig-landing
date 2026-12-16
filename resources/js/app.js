@@ -1,19 +1,22 @@
 document.documentElement.classList.add('js-ready');
 
 document.addEventListener('DOMContentLoaded', () => {
-    // 1. Mobile navigation drawer (accessible, Escape-dismissible, focus-managed)
-    const toggleBtn = document.getElementById('mobile-menu-toggle');
-    const drawer = document.getElementById('mobile-nav-drawer');
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
 
-    if (toggleBtn && drawer) {
-        const setDrawerState = (open) => {
-            drawer.setAttribute('data-open', open ? 'true' : 'false');
-            drawer.setAttribute('aria-hidden', open ? 'false' : 'true');
+    // 1. Fullscreen Mobile Glass Overlay (Escape-dismissible, focus-managed)
+    const toggleBtn = document.getElementById('mobile-menu-toggle');
+    const overlay = document.getElementById('mobile-nav-overlay');
+
+    if (toggleBtn && overlay) {
+        const setOverlayState = (open) => {
+            overlay.setAttribute('data-open', open ? 'true' : 'false');
+            overlay.setAttribute('aria-hidden', open ? 'false' : 'true');
             toggleBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
             toggleBtn.setAttribute('aria-label', open ? 'Fermer le menu' : 'Ouvrir le menu');
+            document.body.style.overflow = open ? 'hidden' : '';
 
-            const links = drawer.querySelectorAll('a');
-            links.forEach((link) => {
+            overlay.querySelectorAll('a').forEach((link) => {
                 if (open) {
                     link.removeAttribute('tabindex');
                 } else {
@@ -22,23 +25,22 @@ document.addEventListener('DOMContentLoaded', () => {
             });
         };
 
-        // Initialize closed state cleanly for keyboard users
-        setDrawerState(false);
+        setOverlayState(false);
 
         toggleBtn.addEventListener('click', () => {
-            const isOpen = drawer.getAttribute('data-open') === 'true';
-            setDrawerState(!isOpen);
+            const isOpen = overlay.getAttribute('data-open') === 'true';
+            setOverlayState(!isOpen);
         });
 
         document.addEventListener('keydown', (event) => {
-            if (event.key === 'Escape' && drawer.getAttribute('data-open') === 'true') {
-                setDrawerState(false);
+            if (event.key === 'Escape' && overlay.getAttribute('data-open') === 'true') {
+                setOverlayState(false);
                 toggleBtn.focus();
             }
         });
     }
 
-    // 2. Monumental Program Index (single-open accordion with smooth grid-rows transition)
+    // 2. Monumental Program Index (single-open accordion)
     const programTriggers = document.querySelectorAll('[data-program-trigger]');
     programTriggers.forEach((trigger) => {
         trigger.addEventListener('click', () => {
@@ -64,10 +66,41 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
-    // 3. Subtle IntersectionObserver reveal (respects prefers-reduced-motion)
-    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const revealEls = document.querySelectorAll('[data-reveal]');
+    // 3. Pointer-responsive light sheen on Architectural Specimen Card (desktop fine pointer only)
+    const specimenCard = document.getElementById('itig-specimen-card');
+    const specimenGlow = document.getElementById('itig-specimen-glow');
 
+    if (specimenCard && specimenGlow && finePointer && !prefersReducedMotion) {
+        let rafId = null;
+        let targetX = 50;
+        let targetY = 30;
+        let currentX = 50;
+        let currentY = 30;
+
+        const animateGlow = () => {
+            currentX += (targetX - currentX) * 0.14;
+            currentY += (targetY - currentY) * 0.14;
+            specimenGlow.style.background = `radial-gradient(420px circle at ${currentX}% ${currentY}%, rgba(255, 255, 255, 0.14), transparent 70%)`;
+
+            if (Math.abs(targetX - currentX) > 0.1 || Math.abs(targetY - currentY) > 0.1) {
+                rafId = requestAnimationFrame(animateGlow);
+            } else {
+                rafId = null;
+            }
+        };
+
+        specimenCard.addEventListener('pointermove', (e) => {
+            const rect = specimenCard.getBoundingClientRect();
+            targetX = ((e.clientX - rect.left) / rect.width) * 100;
+            targetY = ((e.clientY - rect.top) / rect.height) * 100;
+            if (!rafId) {
+                rafId = requestAnimationFrame(animateGlow);
+            }
+        });
+    }
+
+    // 4. IntersectionObserver scroll reveal
+    const revealEls = document.querySelectorAll('[data-reveal]');
     if (prefersReducedMotion || !('IntersectionObserver' in window)) {
         revealEls.forEach((el) => el.classList.add('is-visible'));
     } else {

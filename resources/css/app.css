@@ -20,7 +20,7 @@
     --color-itig-muted: #475569;
 
     --ease-forge: cubic-bezier(0.22, 1, 0.36, 1);
-    --ease-tactile: cubic-bezier(0.23, 1, 0.32, 1);
+    --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
 }
 
 @layer base {
@@ -44,22 +44,41 @@
     }
 }
 
-/* Fluid monumental typography (PROMPT.md §1.A) */
+/* Subtle Architectural Blueprint Grid */
+.bg-blueprint {
+    background-color: #f8fafc;
+    background-image:
+        linear-gradient(to right, rgba(19, 78, 111, 0.035) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(19, 78, 111, 0.035) 1px, transparent 1px);
+    background-size: 64px 64px;
+}
+
+/* Fixed ultra-subtle film grain overlay (GPU-safe, pointer-events-none) */
+.film-grain {
+    position: fixed;
+    inset: 0;
+    z-index: 30;
+    pointer-events: none;
+    opacity: 0.025;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* Fluid monumental typography */
 .type-hero {
     font-family: var(--font-display);
-    font-size: clamp(2.25rem, 5vw, 4.5rem);
-    line-height: 1.05;
-    letter-spacing: -0.03em;
+    font-size: clamp(2.65rem, 6vw, 5.15rem);
+    line-height: 0.99;
+    letter-spacing: -0.035em;
 }
 
 .type-section {
     font-family: var(--font-display);
-    font-size: clamp(1.5rem, 3vw, 2.75rem);
-    line-height: 1.15;
-    letter-spacing: -0.02em;
+    font-size: clamp(1.65rem, 3.2vw, 2.85rem);
+    line-height: 1.12;
+    letter-spacing: -0.025em;
 }
 
-/* Left-to-right scaleX nav underline without layout shift */
+/* Left-to-right scaleX nav underline */
 .nav-link-line {
     position: relative;
 }
@@ -69,29 +88,70 @@
     position: absolute;
     left: 0;
     right: 0;
-    bottom: -2px;
-    height: 1px;
+    bottom: 2px;
+    height: 1.5px;
     background-color: #134e6f;
     transform: scaleX(0);
     transform-origin: left center;
-    transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+    transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .nav-link-line[data-active='true']::after {
     transform: scaleX(1);
 }
 
+/* Hamburger morphing to X */
+.ham-line {
+    transition: transform 280ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+.ham-btn[aria-expanded='true'] .ham-top {
+    transform: translateY(3.5px) rotate(45deg);
+}
+
+.ham-btn[aria-expanded='true'] .ham-bottom {
+    transform: translateY(-3.5px) rotate(-45deg);
+}
+
+/* Fullscreen mobile glass overlay with staggered reveal */
+.mobile-overlay {
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(-8px);
+    transition: opacity 280ms cubic-bezier(0.32, 0.72, 0, 1),
+                transform 280ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+.mobile-overlay[data-open='true'] {
+    opacity: 1;
+    pointer-events: auto;
+    transform: translateY(0);
+}
+
+.mobile-overlay-item {
+    opacity: 0;
+    transform: translateY(18px);
+    transition: opacity 380ms cubic-bezier(0.22, 1, 0.36, 1),
+                transform 380ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.mobile-overlay[data-open='true'] .mobile-overlay-item {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+/* Hover-only kinetic interactions */
 @media (hover: hover) and (pointer: fine) {
     .nav-link-line:hover::after {
         transform: scaleX(1);
     }
 
     .program-row-title {
-        transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1), color 200ms ease;
+        transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1), color 200ms ease;
     }
 
     .program-trigger:hover .program-row-title {
-        transform: translateX(0.5rem);
+        transform: translateX(0.65rem);
         color: #134e6f;
     }
 
@@ -100,15 +160,15 @@
     }
 
     .group:hover .editorial-zoom {
-        transform: scale(1.015);
+        transform: scale(1.02);
     }
 }
 
-/* Smooth GPU-safe grid-template-rows accordion for Monumental Program Index */
+/* Smooth GPU-safe grid-template-rows accordion */
 .program-panel {
     display: grid;
     grid-template-rows: 0fr;
-    transition: grid-template-rows 300ms cubic-bezier(0.22, 1, 0.36, 1);
+    transition: grid-template-rows 320ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .program-panel[data-open='true'] {
@@ -128,7 +188,6 @@
     transform: translateY(0);
 }
 
-/* Plus-to-minus morph */
 .plus-vertical {
     transform-origin: center;
     transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1), opacity 180ms ease;
@@ -139,38 +198,33 @@
     opacity: 0;
 }
 
-/* Mobile drawer transition */
-.mobile-drawer {
-    display: grid;
-    grid-template-rows: 0fr;
-    transition: grid-template-rows 280ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.mobile-drawer[data-open='true'] {
-    grid-template-rows: 1fr;
-}
-
-.mobile-drawer-inner {
-    overflow: hidden;
-    opacity: 0;
-    transition: opacity 200ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.mobile-drawer[data-open='true'] .mobile-drawer-inner {
-    opacity: 1;
-}
-
-/* Progressive scroll reveal (<= 450ms, safe without JS or under reduced-motion) */
+/* Progressive scroll reveal */
 .js-ready [data-reveal] {
     opacity: 0;
-    transform: translateY(10px);
-    transition: opacity 420ms cubic-bezier(0.22, 1, 0.36, 1),
-                transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
+    transform: translateY(14px);
+    transition: opacity 460ms cubic-bezier(0.22, 1, 0.36, 1),
+                transform 460ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .js-ready [data-reveal].is-visible {
     opacity: 1;
     transform: translateY(0);
+}
+
+/* Hero word-by-word stagger (accessible, static fallback if no JS) */
+.js-ready .hero-word {
+    display: inline-block;
+    opacity: 0;
+    transform: translateY(16px);
+    animation: heroWordIn 520ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    animation-delay: var(--word-delay, 0ms);
+}
+
+@keyframes heroWordIn {
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -179,19 +233,19 @@
     }
 
     .nav-link-line::after,
+    .ham-line,
+    .mobile-overlay,
+    .mobile-overlay-item,
     .program-row-title,
     .editorial-zoom,
     .program-panel,
     .program-panel-inner,
     .plus-vertical,
-    .mobile-drawer,
-    .mobile-drawer-inner,
-    .js-ready [data-reveal] {
+    .js-ready [data-reveal],
+    .js-ready .hero-word {
+        animation: none !important;
         transition: none !important;
         transform: none !important;
-    }
-
-    .js-ready [data-reveal] {
         opacity: 1 !important;
     }
 }

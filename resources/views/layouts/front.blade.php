@@ -66,61 +66,65 @@
     <script type="application/ld+json">{!! json_encode($schemaOrg, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) !!}</script>
     @stack('head')
 </head>
-<body class="bg-[#f8fafc] text-[#111827] antialiased min-h-[100dvh] flex flex-col">
+<body class="bg-blueprint text-[#111827] antialiased min-h-[100dvh] flex flex-col">
+    <div class="film-grain" aria-hidden="true"></div>
+
     <a href="#main-content" class="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:bg-[#134e6f] focus:text-white focus:px-4 focus:py-2 focus:text-sm focus:font-medium">
         Aller au contenu principal
     </a>
 
-    {{-- Minimalist Architectural Header (max 4 links + 1 conditional CTA, zero admin link) --}}
-    <header class="sticky top-0 z-40 bg-[#f8fafc]/92 backdrop-blur-md border-b border-[#e3e8f0]">
-        <div class="max-w-7xl mx-auto px-6 md:px-12 h-20 flex items-center justify-between gap-6">
-            <a href="{{ route('home') }}" class="flex items-center gap-3.5 shrink-0 min-h-[44px]">
+    {{-- Fluid Island Navigation (floating glass pill, max 4 links + 1 conditional CTA, zero admin link) --}}
+    <div class="sticky top-4 z-40 px-4 md:px-8 pointer-events-none">
+        <header class="pointer-events-auto max-w-5xl mx-auto rounded-full backdrop-blur-2xl bg-[#f8fafc]/85 border border-[#e3e8f0] shadow-[0_8px_32px_rgba(19,78,111,0.06)] px-4 sm:px-5 h-16 flex items-center justify-between gap-4">
+            <a href="{{ route('home') }}" class="flex items-center gap-3 shrink-0 min-h-[44px] pl-1">
                 <img
                     src="{{ asset('images/logo.png') }}"
                     alt="Logo {{ $site->get('school_short_name', 'ITIG GOMA') }}"
-                    class="h-10 w-10 object-contain"
-                    width="40"
-                    height="40"
+                    class="h-9 w-9 object-contain"
+                    width="36"
+                    height="36"
                 >
                 <div class="flex flex-col leading-none">
-                    <span class="font-display font-bold tracking-[-0.02em] text-[#134e6f] text-base sm:text-lg">
+                    <span class="font-display font-bold tracking-[-0.02em] text-[#134e6f] text-sm sm:text-base">
                         {{ $site->get('school_short_name', 'ITIG GOMA') }}
                     </span>
-                    <span class="text-[11px] uppercase tracking-[0.14em] text-[#475569] mt-1">
+                    <span class="text-[10px] uppercase tracking-[0.16em] text-[#475569] mt-0.5">
                         Don Bosco • 1981
                     </span>
                 </div>
             </a>
 
-            <nav aria-label="Navigation principale" class="hidden md:flex items-center gap-10 text-sm font-medium text-[#1e293b]">
+            <nav aria-label="Navigation principale" class="hidden md:flex items-center gap-8 text-sm font-medium text-[#1e293b]">
                 <a href="{{ route('school') }}"
                    data-active="{{ request()->routeIs('school') ? 'true' : 'false' }}"
-                   class="nav-link-line py-2 {{ request()->routeIs('school') ? 'text-[#134e6f]' : 'hover:text-[#134e6f]' }} transition-colors duration-200">
+                   class="nav-link-line py-1.5 {{ request()->routeIs('school') ? 'text-[#134e6f]' : 'hover:text-[#134e6f]' }} transition-colors duration-200">
                     École
                 </a>
                 <a href="{{ route('programs.index') }}"
                    data-active="{{ request()->routeIs('programs.*') ? 'true' : 'false' }}"
-                   class="nav-link-line py-2 {{ request()->routeIs('programs.*') ? 'text-[#134e6f]' : 'hover:text-[#134e6f]' }} transition-colors duration-200">
+                   class="nav-link-line py-1.5 {{ request()->routeIs('programs.*') ? 'text-[#134e6f]' : 'hover:text-[#134e6f]' }} transition-colors duration-200">
                     Filières
                 </a>
                 <a href="{{ route('posts.index') }}"
                    data-active="{{ request()->routeIs('posts.*') ? 'true' : 'false' }}"
-                   class="nav-link-line py-2 {{ request()->routeIs('posts.*') ? 'text-[#134e6f]' : 'hover:text-[#134e6f]' }} transition-colors duration-200">
+                   class="nav-link-line py-1.5 {{ request()->routeIs('posts.*') ? 'text-[#134e6f]' : 'hover:text-[#134e6f]' }} transition-colors duration-200">
                     Réel &amp; Actus
                 </a>
                 <a href="{{ route('contact.create') }}"
                    data-active="{{ request()->routeIs('contact.*') ? 'true' : 'false' }}"
-                   class="nav-link-line py-2 {{ request()->routeIs('contact.*') ? 'text-[#134e6f]' : 'hover:text-[#134e6f]' }} transition-colors duration-200">
+                   class="nav-link-line py-1.5 {{ request()->routeIs('contact.*') ? 'text-[#134e6f]' : 'hover:text-[#134e6f]' }} transition-colors duration-200">
                     Contact
                 </a>
             </nav>
 
-            <div class="flex items-center gap-3">
+            <div class="flex items-center gap-2">
                 @if($site->bool('admissions_open', true))
                     <a href="{{ route('admissions.create') }}"
-                       class="hidden sm:inline-flex items-center gap-2.5 bg-[#134e6f] hover:bg-[#0e3b54] text-white text-sm font-medium px-5 min-h-[44px] transition-colors duration-200 active:scale-[0.985]">
+                       class="hidden sm:inline-flex items-center gap-2.5 rounded-full bg-[#134e6f] hover:bg-[#0e3b54] text-white text-xs sm:text-sm font-medium pl-4 pr-1.5 py-1.5 min-h-[40px] transition-all duration-200 active:scale-[0.97] group">
                         <span>{{ $site->get('admissions_cta_label', 'Admissions') }}</span>
-                        <x-icon name="arrow-up-right" class="w-4 h-4 opacity-85" />
+                        <span class="w-7 h-7 rounded-full bg-white/15 flex items-center justify-center transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden="true">
+                            <x-icon name="arrow-up-right" class="w-3.5 h-3.5" />
+                        </span>
                     </a>
                 @endif
 
@@ -128,58 +132,63 @@
                     type="button"
                     id="mobile-menu-toggle"
                     aria-expanded="false"
-                    aria-controls="mobile-nav-drawer"
+                    aria-controls="mobile-nav-overlay"
                     aria-label="Ouvrir le menu"
-                    class="md:hidden inline-flex items-center justify-center w-11 h-11 border border-[#e3e8f0] text-[#134e6f] hover:border-[#134e6f] transition-colors"
+                    class="ham-btn md:hidden relative inline-flex flex-col items-center justify-center gap-[5px] w-11 h-11 rounded-full border border-[#e3e8f0] bg-white text-[#134e6f]"
                 >
-                    <x-icon name="menu" class="w-5 h-5" />
+                    <span class="ham-line ham-top block w-4 h-[1.5px] bg-current rounded-full"></span>
+                    <span class="ham-line ham-bottom block w-4 h-[1.5px] bg-current rounded-full"></span>
                 </button>
             </div>
-        </div>
+        </header>
+    </div>
 
-        {{-- Smooth Mobile Drawer --}}
-        <div id="mobile-nav-drawer" data-open="false" aria-hidden="true" class="mobile-drawer md:hidden border-t border-[#e3e8f0] bg-[#f8fafc]">
-            <div class="mobile-drawer-inner">
-                <nav aria-label="Navigation mobile" class="max-w-7xl mx-auto px-6 py-6 flex flex-col divide-y divide-[#e3e8f0] text-base font-medium text-[#1e293b]">
-                    <a href="{{ route('school') }}" class="py-3.5 min-h-[44px] flex items-center justify-between {{ request()->routeIs('school') ? 'text-[#134e6f]' : '' }}">
-                        <span>École</span>
-                        <x-icon name="chevron-right" class="w-4 h-4 text-[#475569]" />
-                    </a>
-                    <a href="{{ route('programs.index') }}" class="py-3.5 min-h-[44px] flex items-center justify-between {{ request()->routeIs('programs.*') ? 'text-[#134e6f]' : '' }}">
-                        <span>Filières</span>
-                        <x-icon name="chevron-right" class="w-4 h-4 text-[#475569]" />
-                    </a>
-                    <a href="{{ route('posts.index') }}" class="py-3.5 min-h-[44px] flex items-center justify-between {{ request()->routeIs('posts.*') ? 'text-[#134e6f]' : '' }}">
-                        <span>Réel &amp; Actus</span>
-                        <x-icon name="chevron-right" class="w-4 h-4 text-[#475569]" />
-                    </a>
-                    <a href="{{ route('contact.create') }}" class="py-3.5 min-h-[44px] flex items-center justify-between {{ request()->routeIs('contact.*') ? 'text-[#134e6f]' : '' }}">
-                        <span>Contact</span>
-                        <x-icon name="chevron-right" class="w-4 h-4 text-[#475569]" />
-                    </a>
-                    @if($site->bool('admissions_open', true))
-                        <div class="pt-5 border-t border-[#e3e8f0]">
-                            <a href="{{ route('admissions.create') }}" class="inline-flex w-full items-center justify-center gap-2 bg-[#134e6f] text-white px-5 min-h-[46px] text-sm font-medium active:scale-[0.985]">
-                                <span>{{ $site->get('admissions_cta_label', 'Admissions') }}</span>
-                                <x-icon name="arrow-up-right" class="w-4 h-4" />
-                            </a>
-                        </div>
-                    @endif
-                </nav>
-            </div>
+    {{-- Fullscreen Mobile Glass Overlay (#134e6f/95 with staggered reveal) --}}
+    <div id="mobile-nav-overlay" data-open="false" aria-hidden="true"
+         class="mobile-overlay fixed inset-0 z-30 md:hidden bg-[#134e6f]/95 backdrop-blur-3xl text-white flex flex-col justify-between px-8 pt-28 pb-12">
+        <nav aria-label="Navigation mobile" class="flex flex-col gap-2">
+            @php
+                $mobileLinks = [
+                    ['route' => 'home', 'label' => 'Accueil', 'delay' => '60ms'],
+                    ['route' => 'school', 'label' => 'L\'École & L\'Esprit Salésien', 'delay' => '110ms'],
+                    ['route' => 'programs.index', 'label' => 'Filières & Ateliers', 'delay' => '160ms'],
+                    ['route' => 'posts.index', 'label' => 'Réel & Actualités', 'delay' => '210ms'],
+                    ['route' => 'contact.create', 'label' => 'Contact', 'delay' => '260ms'],
+                ];
+            @endphp
+
+            @foreach($mobileLinks as $item)
+                <a href="{{ route($item['route']) }}"
+                   style="transition-delay: {{ $item['delay'] }}"
+                   class="mobile-overlay-item font-display font-bold text-2xl sm:text-3xl tracking-[-0.02em] py-3.5 border-b border-white/15 flex items-center justify-between">
+                    <span>{{ $item['label'] }}</span>
+                    <x-icon name="arrow-right" class="w-5 h-5 opacity-60" />
+                </a>
+            @endforeach
+        </nav>
+
+        <div class="mobile-overlay-item space-y-5" style="transition-delay: 310ms">
+            @if($site->bool('admissions_open', true))
+                <x-button-cta :href="route('admissions.create')" variant="light" class="w-full">
+                    {{ $site->get('admissions_cta_label', 'Admissions') }} &amp; Pré-inscription
+                </x-button-cta>
+            @endif
+            <p class="text-xs uppercase tracking-[0.16em] text-white/65">
+                Goma • Depuis 1981 • Don Bosco
+            </p>
         </div>
-    </header>
+    </div>
 
     <main id="main-content" class="flex-1">
         @yield('content')
     </main>
 
     {{-- Minimalist Architectural Footer --}}
-    <footer class="border-t border-[#e3e8f0] bg-[#f8fafc]">
-        <div class="max-w-7xl mx-auto px-6 md:px-12 py-16 md:py-20 grid grid-cols-1 md:grid-cols-12 gap-12">
+    <footer class="border-t border-[#e3e8f0] bg-[#f8fafc] relative z-10">
+        <div class="max-w-7xl mx-auto px-6 md:px-12 py-16 md:py-24 grid grid-cols-1 md:grid-cols-12 gap-12">
             <div class="md:col-span-5 space-y-5">
                 <div class="flex items-center gap-3.5">
-                    <img src="{{ asset('images/logo.png') }}" alt="Logo ITIG" class="h-9 w-9 object-contain" width="36" height="36">
+                    <img src="{{ asset('images/logo.png') }}" alt="Logo ITIG" class="h-10 w-10 object-contain" width="40" height="40">
                     <div>
                         <p class="font-display font-bold text-[#134e6f] text-sm tracking-[-0.01em]">
                             {{ $site->get('school_name', 'Institut Technique Industriel de Goma') }}

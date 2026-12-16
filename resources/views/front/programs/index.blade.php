@@ -4,11 +4,11 @@
 @section('description', 'Découvrez les filières techniques de l\'ITIG Don Bosco à Goma : Mécanique générale, Mécanique automobile, Électricité, Électronique et préparation de Construction.')
 
 @section('content')
-    <section class="max-w-7xl mx-auto px-6 md:px-12 pt-16 md:pt-24 pb-16 border-b border-[#e3e8f0]">
-        <p class="text-xs uppercase tracking-[0.14em] text-[#475569] font-medium">
+    <section class="max-w-7xl mx-auto px-6 md:px-12 pt-14 md:pt-24 pb-16 border-b border-[#e3e8f0]">
+        <span class="inline-flex items-center gap-2 rounded-full border border-[#e3e8f0] bg-white px-3.5 py-1 text-[10px] uppercase tracking-[0.2em] text-[#475569] font-medium">
             Formation technique industrielle
-        </p>
-        <h1 class="mt-4 type-hero font-bold text-[#134e6f]">
+        </span>
+        <h1 class="mt-6 type-hero font-bold text-[#134e6f]">
             Filières &amp; Ateliers
         </h1>
         <p class="mt-6 text-base sm:text-lg leading-[1.65] text-[#1e293b] max-w-[62ch]">
@@ -29,11 +29,11 @@
                                 {{ $number }}
                             </span>
                             @if($program->isUpcoming())
-                                <span class="text-[11px] font-medium uppercase tracking-[0.14em] text-[#2e7d32] border border-[#2e7d32]/30 px-2.5 py-1">
+                                <span class="rounded-full px-3 py-1 text-[10px] font-medium uppercase tracking-[0.18em] text-[#2e7d32] bg-[#2e7d32]/8 border border-[#2e7d32]/25">
                                     Prochainement
                                 </span>
                             @else
-                                <span class="text-[11px] font-medium uppercase tracking-[0.14em] text-[#134e6f] border border-[#134e6f]/25 px-2.5 py-1">
+                                <span class="rounded-full px-3 py-1 text-[10px] font-medium uppercase tracking-[0.18em] text-[#134e6f] bg-[#134e6f]/6 border border-[#134e6f]/20">
                                     Filière active
                                 </span>
                             @endif
@@ -60,16 +60,15 @@
                                     :alt="$program->name"
                                     aspect="aspect-[16/10]"
                                     :interactive="true"
+                                    class="rounded-[1rem]"
                                 />
                             </a>
                         @endif
 
-                        <div class="flex flex-wrap items-center gap-8 pt-1">
-                            <a href="{{ route('programs.show', $program->slug) }}"
-                               class="group inline-flex items-center gap-2 text-sm font-medium text-[#134e6f] hover:text-[#0e3b54] min-h-[44px]">
-                                <span>Voir la fiche complète</span>
-                                <x-icon name="arrow-right" class="w-4 h-4 transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-1" />
-                            </a>
+                        <div class="flex flex-wrap items-center gap-6 pt-1">
+                            <x-button-cta :href="route('programs.show', $program->slug)" variant="outline" icon="arrow-right">
+                                Voir la fiche complète
+                            </x-button-cta>
 
                             @if(!$program->isUpcoming() && $site->bool('admissions_open', true))
                                 <a href="{{ route('admissions.create', ['filiere' => $program->slug]) }}"
