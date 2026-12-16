@@ -4,19 +4,18 @@ document.addEventListener('DOMContentLoaded', () => {
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
 
-    // 1. Fullscreen Mobile Glass Overlay (Escape-dismissible, focus-managed)
+    // 1. Mobile navigation drawer (Escape-dismissible, focus-managed)
     const toggleBtn = document.getElementById('mobile-menu-toggle');
-    const overlay = document.getElementById('mobile-nav-overlay');
+    const drawer = document.getElementById('mobile-nav-drawer');
 
-    if (toggleBtn && overlay) {
-        const setOverlayState = (open) => {
-            overlay.setAttribute('data-open', open ? 'true' : 'false');
-            overlay.setAttribute('aria-hidden', open ? 'false' : 'true');
+    if (toggleBtn && drawer) {
+        const setDrawerState = (open) => {
+            drawer.setAttribute('data-open', open ? 'true' : 'false');
+            drawer.setAttribute('aria-hidden', open ? 'false' : 'true');
             toggleBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
             toggleBtn.setAttribute('aria-label', open ? 'Fermer le menu' : 'Ouvrir le menu');
-            document.body.style.overflow = open ? 'hidden' : '';
 
-            overlay.querySelectorAll('a').forEach((link) => {
+            drawer.querySelectorAll('a').forEach((link) => {
                 if (open) {
                     link.removeAttribute('tabindex');
                 } else {
@@ -25,16 +24,16 @@ document.addEventListener('DOMContentLoaded', () => {
             });
         };
 
-        setOverlayState(false);
+        setDrawerState(false);
 
         toggleBtn.addEventListener('click', () => {
-            const isOpen = overlay.getAttribute('data-open') === 'true';
-            setOverlayState(!isOpen);
+            const isOpen = drawer.getAttribute('data-open') === 'true';
+            setDrawerState(!isOpen);
         });
 
         document.addEventListener('keydown', (event) => {
-            if (event.key === 'Escape' && overlay.getAttribute('data-open') === 'true') {
-                setOverlayState(false);
+            if (event.key === 'Escape' && drawer.getAttribute('data-open') === 'true') {
+                setDrawerState(false);
                 toggleBtn.focus();
             }
         });
@@ -66,7 +65,7 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
-    // 3. Pointer-responsive light sheen on Architectural Specimen Card (desktop fine pointer only)
+    // 3. Subtle pointer light-sheen on single Hero anchor block (desktop fine pointer only)
     const specimenCard = document.getElementById('itig-specimen-card');
     const specimenGlow = document.getElementById('itig-specimen-glow');
 
@@ -80,7 +79,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const animateGlow = () => {
             currentX += (targetX - currentX) * 0.14;
             currentY += (targetY - currentY) * 0.14;
-            specimenGlow.style.background = `radial-gradient(420px circle at ${currentX}% ${currentY}%, rgba(255, 255, 255, 0.14), transparent 70%)`;
+            specimenGlow.style.background = `radial-gradient(380px circle at ${currentX}% ${currentY}%, rgba(255, 255, 255, 0.12), transparent 70%)`;
 
             if (Math.abs(targetX - currentX) > 0.1 || Math.abs(targetY - currentY) > 0.1) {
                 rafId = requestAnimationFrame(animateGlow);

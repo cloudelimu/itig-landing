@@ -1,7 +1,7 @@
 @extends('layouts.front')
 
 @section('title', $program->seo_title ?: $program->name . ' — Filières ITIG Don Bosco Goma')
-@section('description', $program->seo_description ?: ($program->summary ?: 'Filière ' . $program->name . ' à l\'Institut Technique Industriel de Goma (ITIG Don Bosco).'))
+@section('description', $program->seo_description ?: ($program->summary ?: 'Filière ' . $program->name . " à l'Institut Technique Industriel de Goma (ITIG Don Bosco)."))
 
 @section('content')
     <section class="max-w-7xl mx-auto px-6 md:px-12 pt-14 md:pt-20 pb-16 border-b border-[#e3e8f0]">
@@ -13,12 +13,12 @@
 
         <div class="flex flex-wrap items-center gap-4 mb-5">
             @if($program->code)
-                <span class="rounded-full bg-[#134e6f]/6 px-3 py-1 font-display text-[10px] font-semibold tracking-[0.18em] text-[#134e6f] tabular-nums">
+                <span class="font-display text-xs font-semibold tracking-[0.14em] text-[#475569] tabular-nums">
                     FILIÈRE {{ $program->code }}
                 </span>
             @endif
             @if($program->isUpcoming())
-                <span class="inline-flex items-center rounded-full px-3 py-1 text-[10px] font-medium uppercase tracking-[0.18em] text-[#2e7d32] bg-[#2e7d32]/8 border border-[#2e7d32]/25">
+                <span class="inline-flex items-center px-2.5 py-0.5 text-[11px] font-medium uppercase tracking-[0.14em] text-[#2e7d32] border border-[#2e7d32]/30">
                     Ouverture prochaine
                 </span>
             @endif
@@ -41,7 +41,6 @@
                     :alt="$program->name"
                     aspect="aspect-[16/9] md:aspect-[21/9]"
                     :eager="true"
-                    class="rounded-[1.5rem]"
                 />
             </div>
         @endif
@@ -78,7 +77,7 @@
             @endif
 
             @if(!$program->description && !$program->objectives && !$program->workshop_equipment && !$program->career_prospects)
-                <div class="rounded-[1.25rem] border border-[#e3e8f0] bg-white p-8 text-sm leading-[1.65] text-[#475569]">
+                <div class="border border-[#e3e8f0] bg-white p-8 text-sm leading-[1.65] text-[#475569]">
                     @if($program->isUpcoming())
                         Cette filière est actuellement en préparation. Les précisions pédagogiques et modalités d'ouverture seront publiées dès validation par la direction de l'ITIG.
                     @else
@@ -90,22 +89,22 @@
 
         <aside class="lg:col-span-4 space-y-8">
             @if($program->admission_requirements)
-                <div class="rounded-[1.25rem] border border-[#e3e8f0] bg-white p-7 space-y-3">
+                <div class="border border-[#e3e8f0] bg-white p-7 space-y-3">
                     <h2 class="font-display font-semibold text-base text-[#134e6f]">Conditions d'accès</h2>
                     <div class="text-sm text-[#475569] leading-[1.65] whitespace-pre-line">{{ $program->admission_requirements }}</div>
                 </div>
             @endif
 
             @if($site->bool('admissions_open', true))
-                <div class="rounded-[1.5rem] bg-[#134e6f] text-white p-8 space-y-5 shadow-[0_20px_50px_rgba(19,78,111,0.16)]">
-                    <span class="inline-flex items-center rounded-full bg-white/10 px-3 py-1 text-[10px] uppercase tracking-[0.2em] text-white/90 font-medium">Orientation</span>
-                    <h2 class="font-display font-bold text-xl tracking-[-0.02em]">
-                        {{ $program->isUpcoming() ? 'Être informé de l\'ouverture' : 'Intégrer cette filière' }}
+                <div class="border border-[#e3e8f0] bg-white p-8 space-y-5">
+                    <p class="text-xs uppercase tracking-[0.14em] text-[#2e7d32] font-medium">Orientation</p>
+                    <h2 class="font-display font-semibold text-xl tracking-[-0.02em] text-[#134e6f]">
+                        {{ $program->isUpcoming() ? "Être informé de l'ouverture" : 'Intégrer cette filière' }}
                     </h2>
-                    <p class="text-sm leading-[1.65] text-white/80">
+                    <p class="text-sm leading-[1.65] text-[#475569]">
                         Déposez une demande auprès du secrétariat de l'ITIG Don Bosco à Goma.
                     </p>
-                    <x-button-cta :href="route('admissions.create', ['filiere' => $program->slug])" variant="light" icon="arrow-up-right" class="w-full">
+                    <x-button-cta :href="route('admissions.create', ['filiere' => $program->slug])" variant="primary" icon="arrow-up-right" class="w-full">
                         Aller aux Admissions
                     </x-button-cta>
                 </div>
@@ -139,7 +138,7 @@
             <div class="max-w-7xl mx-auto px-6 md:px-12 py-16 md:py-24 space-y-10">
                 <x-section-header
                     eyebrow="Travaux & Vie d'atelier"
-                    title="Réalisations &amp; Actualités liées"
+                    title="Réalisations & Actualités liées"
                 />
 
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-8">

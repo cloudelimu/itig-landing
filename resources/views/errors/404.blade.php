@@ -4,9 +4,9 @@
 
 @section('content')
     <section class="max-w-4xl mx-auto px-6 md:px-12 py-24 md:py-36 space-y-6">
-        <span class="inline-flex items-center rounded-full border border-[#e3e8f0] bg-white px-3.5 py-1 text-[10px] uppercase tracking-[0.2em] text-[#475569] font-medium tabular-nums">
+        <p class="font-display text-xs uppercase tracking-[0.18em] text-[#475569] font-semibold tabular-nums">
             Erreur 404
-        </span>
+        </p>
         <h1 class="type-hero font-bold text-[#134e6f]">
             Page introuvable
         </h1>

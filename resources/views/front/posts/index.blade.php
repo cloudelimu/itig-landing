@@ -1,26 +1,26 @@
 @extends('layouts.front')
 
 @section('title', 'Réel, Réalisations & Actualités — ITIG Don Bosco Goma')
-@section('description', 'Actualités, événements, projets d\'élèves et vie de l\'Institut Technique Industriel de Goma (ITIG Don Bosco).')
+@section('description', "Actualités, événements, projets d'élèves et vie de l'Institut Technique Industriel de Goma (ITIG Don Bosco).")
 
 @section('content')
-    <section class="max-w-7xl mx-auto px-6 md:px-12 pt-14 md:pt-24 pb-14 border-b border-[#e3e8f0]">
-        <span class="inline-flex items-center rounded-full border border-[#e3e8f0] bg-white px-3.5 py-1 text-[10px] uppercase tracking-[0.2em] text-[#475569] font-medium">
+    <section class="max-w-7xl mx-auto px-6 md:px-12 pt-16 md:pt-24 pb-14 border-b border-[#e3e8f0]">
+        <p class="text-xs uppercase tracking-[0.14em] text-[#475569] font-medium">
             Vie de l'établissement &amp; Ateliers
-        </span>
-        <h1 class="mt-6 type-hero font-bold text-[#134e6f]">
+        </p>
+        <h1 class="mt-4 type-hero font-bold text-[#134e6f]">
             Réel &amp; Actualités
         </h1>
 
         @if($categories->isNotEmpty())
             <div class="mt-10 flex flex-wrap items-center gap-3">
                 <a href="{{ route('posts.index') }}"
-                   class="px-5 min-h-[40px] rounded-full inline-flex items-center text-xs uppercase tracking-[0.12em] font-medium border {{ $activeCategory === '' ? 'bg-[#134e6f] text-white border-[#134e6f]' : 'border-[#e3e8f0] bg-white text-[#475569] hover:border-[#134e6f]' }} transition-colors">
+                   class="px-4 min-h-[40px] inline-flex items-center text-xs uppercase tracking-[0.12em] font-medium border {{ $activeCategory === '' ? 'bg-[#134e6f] text-white border-[#134e6f]' : 'border-[#e3e8f0] bg-white text-[#475569] hover:border-[#134e6f]' }} transition-colors">
                     Tout
                 </a>
                 @foreach($categories as $category)
                     <a href="{{ route('posts.index', ['categorie' => $category]) }}"
-                       class="px-5 min-h-[40px] rounded-full inline-flex items-center text-xs uppercase tracking-[0.12em] font-medium border {{ $activeCategory === $category ? 'bg-[#134e6f] text-white border-[#134e6f]' : 'border-[#e3e8f0] bg-white text-[#475569] hover:border-[#134e6f]' }} transition-colors">
+                       class="px-4 min-h-[40px] inline-flex items-center text-xs uppercase tracking-[0.12em] font-medium border {{ $activeCategory === $category ? 'bg-[#134e6f] text-white border-[#134e6f]' : 'border-[#e3e8f0] bg-white text-[#475569] hover:border-[#134e6f]' }} transition-colors">
                         {{ $category }}
                     </a>
                 @endforeach
@@ -30,7 +30,7 @@
 
     <section class="max-w-7xl mx-auto px-6 md:px-12 py-16 md:py-24">
         @if($posts->isEmpty())
-            <div class="rounded-[1.5rem] border border-[#e3e8f0] bg-white p-10 max-w-xl space-y-3">
+            <div class="border border-[#e3e8f0] bg-white p-10 max-w-xl space-y-3">
                 <p class="font-display font-semibold text-[#134e6f] text-lg">
                     Aucune publication pour le moment
                 </p>
@@ -50,7 +50,6 @@
                                         :alt="$post->title"
                                         aspect="aspect-[4/3]"
                                         :interactive="true"
-                                        class="rounded-[1rem]"
                                     />
                                 </a>
                             @endif
