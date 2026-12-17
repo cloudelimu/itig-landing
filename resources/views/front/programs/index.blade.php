@@ -4,7 +4,7 @@
 @section('description', "Découvrez les filières techniques de l'ITIG Don Bosco à Goma : Mécanique générale, Mécanique automobile, Électricité, Électronique et préparation de Construction.")
 
 @section('content')
-    <section class="max-w-7xl mx-auto px-6 md:px-12 pt-16 md:pt-24 pb-16 border-b border-[#e3e8f0]">
+    <section class="max-w-7xl mx-auto px-6 md:px-12 pt-16 md:pt-28 pb-16 border-b border-[#e3e8f0]">
         <p class="text-xs uppercase tracking-[0.14em] text-[#475569] font-medium">
             Formation technique industrielle
         </p>
@@ -23,7 +23,7 @@
                     $number = $program->code ?: str_pad((string) ($index + 1), 2, '0', STR_PAD_LEFT);
                 @endphp
                 <article class="py-12 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
-                    <div class="lg:col-span-5 space-y-4">
+                    <div class="lg:col-span-5 lg:sticky lg:top-28 space-y-4">
                         <div class="flex items-center gap-4">
                             <span class="font-display text-xs font-semibold tracking-[-0.03em] text-[#475569] tabular-nums">
                                 {{ $number }}

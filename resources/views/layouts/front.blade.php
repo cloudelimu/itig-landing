@@ -75,8 +75,9 @@
         Aller au contenu principal
     </a>
 
-    {{-- Full-width Architectural Header on #f8fafc with 1px solid #e3e8f0 bottom hairline --}}
-    <header class="sticky top-0 z-40 bg-[#f8fafc]/95 backdrop-blur-md border-b border-[#e3e8f0]">
+    {{-- Full-width Architectural Header on #f8fafc with 1px solid #e3e8f0 + 2px reading progress hairline --}}
+    <header class="sticky top-0 z-40 bg-[#f8fafc]/95 backdrop-blur-md border-b border-[#e3e8f0] relative">
+        <div id="scroll-progress-bar" class="scroll-progress-bar absolute bottom-0 left-0 right-0 h-[2px] bg-[#134e6f] pointer-events-none" aria-hidden="true"></div>
         <div class="max-w-7xl mx-auto px-6 md:px-12 h-20 flex items-center justify-between gap-6">
             <a href="{{ route('home') }}" class="flex items-center gap-3.5 shrink-0 min-h-[44px]">
                 <img

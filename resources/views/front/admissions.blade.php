@@ -4,7 +4,7 @@
 @section('description', "Informations d'admission et formulaire de pré-inscription ou d'orientation à l'Institut Technique Industriel de Goma (ITIG Don Bosco).")
 
 @section('content')
-    <section class="max-w-7xl mx-auto px-6 md:px-12 pt-16 md:pt-24 pb-14 border-b border-[#e3e8f0]">
+    <section class="max-w-7xl mx-auto px-6 md:px-12 pt-16 md:pt-28 pb-14 border-b border-[#e3e8f0]">
         <p class="text-xs uppercase tracking-[0.14em] text-[#2e7d32] font-medium">
             Secrétariat des admissions
         </p>
@@ -16,8 +16,8 @@
         </p>
     </section>
 
-    <section class="max-w-7xl mx-auto px-6 md:px-12 py-16 md:py-24 grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16">
-        <div class="lg:col-span-5 space-y-8">
+    <section class="max-w-7xl mx-auto px-6 md:px-12 py-16 md:py-24 grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
+        <div class="lg:col-span-5 lg:sticky lg:top-28 space-y-8">
             @if($site->filled('admissions_status_note'))
                 <div class="border border-[#e3e8f0] bg-white p-8 space-y-3">
                     <h2 class="font-display font-semibold text-base text-[#134e6f]">Consignes &amp; Période</h2>

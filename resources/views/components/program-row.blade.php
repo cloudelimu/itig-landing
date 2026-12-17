@@ -9,20 +9,22 @@
     $number = $program->code ?: str_pad((string) ($index + 1), 2, '0', STR_PAD_LEFT);
 @endphp
 
-<div class="border-b border-[#e3e8f0]">
+<div class="program-row-wrap border-b border-[#e3e8f0]" data-expanded="false">
+    <span class="program-row-accent" aria-hidden="true"></span>
+
     <button
         type="button"
         data-program-trigger
         aria-expanded="false"
         aria-controls="{{ $panelId }}"
-        class="program-trigger w-full min-h-[82px] py-6 sm:py-8 text-left flex items-center justify-between gap-6 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#134e6f]"
+        class="program-trigger w-full min-h-[84px] py-7 sm:py-8 pl-4 sm:pl-6 pr-2 text-left flex items-center justify-between gap-6 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#134e6f]"
     >
-        <div class="flex flex-wrap items-baseline gap-x-6 sm:gap-x-12 gap-y-2">
+        <div class="flex flex-wrap items-baseline gap-x-6 sm:gap-x-10 gap-y-2">
             <span class="font-display text-xs sm:text-sm font-semibold tracking-[-0.03em] text-[#475569] tabular-nums w-6">
                 {{ $number }}
             </span>
 
-            <span class="program-row-title font-display font-semibold text-[clamp(1.35rem,2.8vw,2.4rem)] leading-[1.15] tracking-[-0.02em] text-[#111827]">
+            <span class="program-row-title font-display font-semibold text-[clamp(1.35rem,2.8vw,2.45rem)] leading-[1.12] tracking-[-0.025em] text-[#111827]">
                 {{ $program->name }}
             </span>
 
@@ -40,7 +42,7 @@
 
     <div id="{{ $panelId }}" data-open="false" class="program-panel">
         <div class="program-panel-inner">
-            <div class="pb-8 sm:pl-18 pr-2 max-w-[65ch] space-y-5">
+            <div class="pb-8 pl-4 sm:pl-22 pr-4 max-w-[65ch] space-y-5">
                 @if($program->summary)
                     <p class="text-base leading-[1.65] text-[#1e293b]">
                         {{ $program->summary }}

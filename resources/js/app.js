@@ -2,7 +2,6 @@ document.documentElement.classList.add('js-ready');
 
 document.addEventListener('DOMContentLoaded', () => {
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
 
     // 1. Mobile navigation drawer (Escape-dismissible, focus-managed)
     const toggleBtn = document.getElementById('mobile-menu-toggle');
@@ -39,12 +38,13 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // 2. Monumental Program Index (single-open accordion)
+    // 2. Monumental Program Index (single-open accordion + left accent bar sync)
     const programTriggers = document.querySelectorAll('[data-program-trigger]');
     programTriggers.forEach((trigger) => {
         trigger.addEventListener('click', () => {
             const targetId = trigger.getAttribute('aria-controls');
             const panel = targetId ? document.getElementById(targetId) : null;
+            const rowWrap = trigger.closest('.program-row-wrap');
             if (!panel) return;
 
             const isExpanded = trigger.getAttribute('aria-expanded') === 'true';
@@ -52,6 +52,7 @@ document.addEventListener('DOMContentLoaded', () => {
             programTriggers.forEach((other) => {
                 if (other !== trigger) {
                     other.setAttribute('aria-expanded', 'false');
+                    other.closest('.program-row-wrap')?.setAttribute('data-expanded', 'false');
                     const otherPanelId = other.getAttribute('aria-controls');
                     const otherPanel = otherPanelId ? document.getElementById(otherPanelId) : null;
                     if (otherPanel) {
@@ -60,42 +61,31 @@ document.addEventListener('DOMContentLoaded', () => {
                 }
             });
 
-            trigger.setAttribute('aria-expanded', isExpanded ? 'false' : 'true');
-            panel.setAttribute('data-open', isExpanded ? 'false' : 'true');
+            const nextState = isExpanded ? 'false' : 'true';
+            trigger.setAttribute('aria-expanded', nextState);
+            panel.setAttribute('data-open', nextState);
+            rowWrap?.setAttribute('data-expanded', nextState);
         });
     });
 
-    // 3. Subtle pointer light-sheen on single Hero anchor block (desktop fine pointer only)
-    const specimenCard = document.getElementById('itig-specimen-card');
-    const specimenGlow = document.getElementById('itig-specimen-glow');
-
-    if (specimenCard && specimenGlow && finePointer && !prefersReducedMotion) {
-        let rafId = null;
-        let targetX = 50;
-        let targetY = 30;
-        let currentX = 50;
-        let currentY = 30;
-
-        const animateGlow = () => {
-            currentX += (targetX - currentX) * 0.14;
-            currentY += (targetY - currentY) * 0.14;
-            specimenGlow.style.background = `radial-gradient(380px circle at ${currentX}% ${currentY}%, rgba(255, 255, 255, 0.12), transparent 70%)`;
-
-            if (Math.abs(targetX - currentX) > 0.1 || Math.abs(targetY - currentY) > 0.1) {
-                rafId = requestAnimationFrame(animateGlow);
-            } else {
-                rafId = null;
-            }
+    // 3. Header scroll progress hairline (passive, rAF-throttled)
+    const progressBar = document.getElementById('scroll-progress-bar');
+    if (progressBar && !prefersReducedMotion) {
+        let ticking = false;
+        const updateProgress = () => {
+            const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+            const progress = docHeight > 0 ? Math.min(1, Math.max(0, window.scrollY / docHeight)) : 0;
+            progressBar.style.transform = `scaleX(${progress})`;
+            ticking = false;
         };
 
-        specimenCard.addEventListener('pointermove', (e) => {
-            const rect = specimenCard.getBoundingClientRect();
-            targetX = ((e.clientX - rect.left) / rect.width) * 100;
-            targetY = ((e.clientY - rect.top) / rect.height) * 100;
-            if (!rafId) {
-                rafId = requestAnimationFrame(animateGlow);
+        window.addEventListener('scroll', () => {
+            if (!ticking) {
+                requestAnimationFrame(updateProgress);
+                ticking = true;
             }
-        });
+        }, { passive: true });
+        updateProgress();
     }
 
     // 4. IntersectionObserver scroll reveal

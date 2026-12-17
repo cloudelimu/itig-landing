@@ -4,7 +4,7 @@
 @section('description', "Actualités, événements, projets d'élèves et vie de l'Institut Technique Industriel de Goma (ITIG Don Bosco).")
 
 @section('content')
-    <section class="max-w-7xl mx-auto px-6 md:px-12 pt-16 md:pt-24 pb-14 border-b border-[#e3e8f0]">
+    <section class="max-w-7xl mx-auto px-6 md:px-12 pt-16 md:pt-28 pb-14 border-b border-[#e3e8f0]">
         <p class="text-xs uppercase tracking-[0.14em] text-[#475569] font-medium">
             Vie de l'établissement &amp; Ateliers
         </p>
