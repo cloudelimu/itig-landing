@@ -10,7 +10,7 @@
         @php
             $groupLabels = [
                 'general' => 'Identité de l\'établissement',
-                'hero' => 'Page d\'accueil (Acte I & Photo d\'atelier)',
+                'hero' => 'Page d\'accueil (Hero & Photo d\'atelier)',
                 'admissions' => 'Admissions & Orientation',
                 'contact' => 'Coordonnées officielles à Goma',
                 'seo' => 'Référencement (SEO)',

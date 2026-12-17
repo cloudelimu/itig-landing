@@ -4,6 +4,7 @@ use App\Http\Controllers\Admin\AdminAdmissionController;
 use App\Http\Controllers\Admin\AdminAuthController;
 use App\Http\Controllers\Admin\AdminDashboardController;
 use App\Http\Controllers\Admin\AdminFactController;
+use App\Http\Controllers\Admin\AdminHeroSlideController;
 use App\Http\Controllers\Admin\AdminMediaController;
 use App\Http\Controllers\Admin\AdminMessageController;
 use App\Http\Controllers\Admin\AdminPostController;
@@ -61,6 +62,10 @@ if ($adminSlug !== '') {
 
                 Route::get('/parametres', [AdminSettingController::class, 'edit'])->name('settings.edit');
                 Route::put('/parametres', [AdminSettingController::class, 'update'])->name('settings.update');
+
+                Route::resource('hero-slides', AdminHeroSlideController::class)
+                    ->except(['show'])
+                    ->names('hero-slides');
 
                 Route::resource('filieres', AdminProgramController::class)
                     ->parameters(['filieres' => 'program'])

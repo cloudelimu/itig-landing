@@ -28,6 +28,7 @@
                 @php
                     $navItems = [
                         ['route' => 'admin.dashboard', 'match' => 'admin.dashboard', 'label' => 'Tableau de bord'],
+                        ['route' => 'admin.hero-slides.index', 'match' => 'admin.hero-slides.*', 'label' => 'Slides Hero'],
                         ['route' => 'admin.settings.edit', 'match' => 'admin.settings.*', 'label' => 'Paramètres & SEO'],
                         ['route' => 'admin.programs.index', 'match' => 'admin.programs.*', 'label' => 'Filières'],
                         ['route' => 'admin.posts.index', 'match' => 'admin.posts.*', 'label' => 'Actus & Réalisations'],

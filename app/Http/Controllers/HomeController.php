@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\HeroSlide;
 use App\Models\KeyFigure;
 use App\Models\LeadershipMember;
 use App\Models\Post;
@@ -12,6 +13,7 @@ class HomeController extends Controller
 {
     public function __invoke(): View
     {
+        $heroSlides = HeroSlide::query()->active()->get();
         $programs = Program::query()->visible()->get();
         $keyFigures = KeyFigure::query()->active()->get();
 
@@ -33,6 +35,7 @@ class HomeController extends Controller
             ->first();
 
         return view('front.home', compact(
+            'heroSlides',
             'programs',
             'keyFigures',
             'atelierWorks',
