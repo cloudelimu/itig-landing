@@ -3,15 +3,15 @@
 @section('title', $pageTitle . ' — ITIG Don Bosco Goma')
 
 @section('content')
-    <section class="max-w-3xl mx-auto px-6 md:px-8 pt-16 md:pt-24 pb-24">
-        <p class="text-xs uppercase tracking-[0.14em] text-[#475569] font-medium">
-            Informations légales
-        </p>
-        <h1 class="mt-4 type-section sm:text-4xl font-bold text-[#134e6f]">
-            {{ $pageTitle }}
-        </h1>
+    <header class="page-intro">
+        <div class="page-intro__inner">
+            <h1 class="page-intro__title">{{ $pageTitle }}</h1>
+            <p class="page-intro__lead">Informations légales de l'ITIG Don Bosco à Goma.</p>
+        </div>
+    </header>
 
-        <div class="mt-10 border-t border-[#e3e8f0] pt-8 text-base text-[#1e293b] leading-[1.7] whitespace-pre-line max-w-[65ch]">
+    <section class="max-w-3xl mx-auto px-6 md:px-8 py-16 md:py-24">
+        <div class="text-base text-[#1e293b] leading-[1.7] whitespace-pre-line max-w-[65ch]">
             @if($site->filled($settingKey))
                 {{ $site->get($settingKey) }}
             @else

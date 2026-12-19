@@ -4,16 +4,21 @@
 @section('description', "Découvrez les filières techniques de l'ITIG Don Bosco à Goma : Mécanique générale, Mécanique automobile, Électricité, Électronique et préparation de Construction.")
 
 @section('content')
-    <section class="max-w-7xl mx-auto px-6 md:px-12 pt-16 md:pt-28 pb-16 border-b border-[#e3e8f0]">
-        <p class="text-xs uppercase tracking-[0.14em] text-[#475569] font-medium">
-            Formation technique industrielle
-        </p>
-        <h1 class="mt-4 type-hero font-bold text-[#134e6f]">
-            Filières &amp; Ateliers
-        </h1>
-        <p class="mt-6 text-base sm:text-lg leading-[1.65] text-[#1e293b] max-w-[62ch]">
-            Des parcours ancrés dans la pratique d'atelier, la rigueur industrielle et l'accompagnement salésien à Goma.
-        </p>
+    <section class="page-intro">
+        <div class="page-intro__inner page-intro__grid">
+            <div class="page-intro__main">
+                <h1 class="page-intro__title">Filières &amp; ateliers</h1>
+                <p class="page-intro__lead">
+                    Des parcours ancrés dans la pratique d'atelier, la rigueur industrielle et l'accompagnement salésien à Goma.
+                </p>
+            </div>
+
+            <div class="page-intro__aside">
+                <p class="page-intro__aside-label">Parcours présentés</p>
+                <span class="page-intro__aside-value tabular-nums">{{ $programs->count() }}</span>
+                <p class="page-intro__aside-label mt-2">Formation technique industrielle</p>
+            </div>
+        </div>
     </section>
 
     <section class="max-w-7xl mx-auto px-6 md:px-12 py-12 md:py-20">
@@ -25,15 +30,15 @@
                 <article class="py-12 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
                     <div class="lg:col-span-5 lg:sticky lg:top-28 space-y-4">
                         <div class="flex items-center gap-4">
-                            <span class="font-display text-xs font-semibold tracking-[-0.03em] text-[#475569] tabular-nums">
+                            <span class="font-display text-sm font-semibold tracking-[-0.03em] text-[#475569] tabular-nums">
                                 {{ $number }}
                             </span>
                             @if($program->isUpcoming())
-                                <span class="text-[11px] font-medium uppercase tracking-[0.14em] text-[#2e7d32] border border-[#2e7d32]/30 px-2.5 py-0.5">
+                                <span class="text-sm font-medium text-[#2e7d32]">
                                     Prochainement
                                 </span>
                             @else
-                                <span class="text-[11px] font-medium uppercase tracking-[0.14em] text-[#134e6f] border border-[#134e6f]/25 px-2.5 py-0.5">
+                                <span class="text-sm font-medium text-[#134e6f]">
                                     Filière active
                                 </span>
                             @endif

@@ -12,19 +12,23 @@
     <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Montserrat:wght@600;700&display=swap" rel="stylesheet">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="bg-[#f8fafc] text-[#111827] antialiased min-h-[100dvh] flex flex-col lg:flex-row">
+<body data-admin class="bg-itig-bg text-itig-ink antialiased min-h-[100dvh] flex flex-col lg:flex-row">
+    <a href="#admin-main-content" class="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:bg-white focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-[#0b1f2c]">
+        Aller au contenu principal
+    </a>
+
     {{-- Sidebar --}}
-    <aside class="w-full lg:w-64 shrink-0 border-b lg:border-b-0 lg:border-r border-[#e3e8f0] bg-white flex flex-col justify-between">
+    <aside class="w-full lg:w-64 shrink-0 border-b lg:border-b-0 lg:border-r border-[#0b1f2c] bg-[#0b1f2c] text-white flex flex-col justify-between">
         <div>
-            <div class="px-6 py-5 border-b border-[#e3e8f0] flex items-center gap-3">
+        <div class="px-6 py-5 border-b border-white/15 flex items-center gap-3">
                 <img src="{{ asset('images/logo.png') }}" alt="Logo ITIG" class="h-8 w-8 object-contain">
                 <div>
-                    <p class="font-display font-bold text-sm text-[#134e6f] leading-none">ITIG GOMA</p>
-                    <p class="text-[11px] text-[#475569] mt-1">Back-Office</p>
+                <p class="font-display font-bold text-sm text-white leading-none">ITIG GOMA</p>
+                <p class="text-sm text-white/70 mt-1">Back-office</p>
                 </div>
             </div>
 
-            <nav aria-label="Menu administration" class="p-4 space-y-1 text-sm">
+        <nav aria-label="Menu administration" class="grid grid-cols-2 gap-1 p-4 text-sm lg:grid-cols-1">
                 @php
                     $navItems = [
                         ['route' => 'admin.dashboard', 'match' => 'admin.dashboard', 'label' => 'Tableau de bord'],
@@ -41,32 +45,32 @@
 
                 @foreach($navItems as $item)
                     <a href="{{ route($item['route']) }}"
-                       class="block px-3.5 py-2.5 rounded-lg font-medium transition-colors {{ request()->routeIs($item['match']) ? 'bg-[#134e6f] text-white' : 'text-[#1e293b] hover:bg-[#f8fafc] hover:text-[#134e6f]' }}">
+                       class="block min-h-11 px-3.5 py-3 font-medium transition-colors {{ request()->routeIs($item['match']) ? 'bg-white text-[#0b1f2c]' : 'text-white/80 hover:bg-white/10 hover:text-white' }}">
                         {{ $item['label'] }}
                     </a>
                 @endforeach
 
                 @if(auth()->user()?->isSuperAdmin())
                     <a href="{{ route('admin.users.index') }}"
-                       class="block px-3.5 py-2.5 rounded-lg font-medium transition-colors {{ request()->routeIs('admin.users.*') ? 'bg-[#134e6f] text-white' : 'text-[#1e293b] hover:bg-[#f8fafc] hover:text-[#134e6f]' }}">
+                       class="block min-h-11 px-3.5 py-3 font-medium transition-colors {{ request()->routeIs('admin.users.*') ? 'bg-white text-[#0b1f2c]' : 'text-white/80 hover:bg-white/10 hover:text-white' }}">
                         Équipe Admin
                     </a>
                 @endif
             </nav>
         </div>
 
-        <div class="p-4 border-t border-[#e3e8f0] space-y-3">
+        <div class="p-4 border-t border-white/15 space-y-3">
             <div class="px-2">
-                <p class="text-xs font-medium text-[#111827] truncate">{{ auth()->user()?->name }}</p>
-                <p class="text-[11px] text-[#475569]">{{ auth()->user()?->role }}</p>
+                <p class="text-sm font-medium text-white truncate">{{ auth()->user()?->name }}</p>
+                <p class="text-sm text-white/70">{{ auth()->user()?->role }}</p>
             </div>
             <div class="flex items-center justify-between gap-2">
-                <a href="{{ route('home') }}" target="_blank" class="text-xs text-[#134e6f] hover:underline px-2 py-1">
+                <a href="{{ route('home') }}" target="_blank" rel="noopener noreferrer" class="text-sm text-white hover:underline px-2 py-2">
                     Voir le site ↗
                 </a>
                 <form action="{{ route('admin.logout') }}" method="POST">
                     @csrf
-                    <button type="submit" class="text-xs text-red-700 hover:underline px-2 py-1">
+                    <button type="submit" class="text-sm text-red-200 hover:text-white hover:underline px-2 py-2">
                         Déconnexion
                     </button>
                 </form>
@@ -76,7 +80,7 @@
 
     {{-- Main Content --}}
     <div class="flex-1 min-w-0">
-        <header class="border-b border-[#e3e8f0] bg-white px-6 sm:px-10 py-5 flex items-center justify-between gap-4">
+        <header class="border-b border-itig-border bg-white px-6 sm:px-10 py-5 flex items-center justify-between gap-4">
             <h1 class="font-display font-bold text-xl text-[#134e6f]">
                 @yield('title', 'Administration')
             </h1>
@@ -85,7 +89,7 @@
             </div>
         </header>
 
-        <main class="p-6 sm:p-10 max-w-6xl">
+        <main id="admin-main-content" class="w-full max-w-7xl p-6 sm:p-10">
             @if(session('success'))
                 <div class="mb-6 border border-[#2e7d32]/30 bg-[#2e7d32]/5 px-4 py-3 text-sm text-[#2e7d32] font-medium">
                     {{ session('success') }}

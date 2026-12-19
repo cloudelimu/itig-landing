@@ -3,34 +3,34 @@
 @section('title', 'Tableau de bord')
 
 @section('content')
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 mb-10">
-        <div class="border border-[#e3e8f0] bg-white p-6">
-            <p class="text-xs uppercase tracking-wider text-[#475569]">Filières actives / à venir</p>
-            <p class="mt-2 font-display font-bold text-3xl text-[#134e6f] tabular-nums">
+    <dl class="grid grid-cols-2 lg:grid-cols-5 border-y border-[#e3e8f0] bg-white mb-10">
+        <div class="border-b lg:border-b-0 sm:border-r border-[#e3e8f0] p-5 sm:p-6">
+            <dt class="text-sm text-[#475569]">Filières actives / à venir</dt>
+            <dd class="mt-2 font-display font-bold text-3xl text-[#134e6f] tabular-nums">
                 {{ $stats['active_programs'] }} <span class="text-base font-normal text-[#2e7d32]">(+{{ $stats['upcoming_programs'] }} à venir)</span>
-            </p>
+            </dd>
         </div>
 
-        <div class="border border-[#e3e8f0] bg-white p-6">
-            <p class="text-xs uppercase tracking-wider text-[#475569]">Admissions en attente</p>
-            <p class="mt-2 font-display font-bold text-3xl text-[#134e6f] tabular-nums">{{ $stats['pending_admissions'] }}</p>
+        <div class="border-b lg:border-b-0 lg:border-r border-[#e3e8f0] p-5 sm:p-6">
+            <dt class="text-sm text-[#475569]">Admissions en attente</dt>
+            <dd class="mt-2 font-display font-bold text-4xl text-[#134e6f] tabular-nums">{{ $stats['pending_admissions'] }}</dd>
         </div>
 
-        <div class="border border-[#e3e8f0] bg-white p-6">
-            <p class="text-xs uppercase tracking-wider text-[#475569]">Messages non lus</p>
-            <p class="mt-2 font-display font-bold text-3xl text-[#134e6f] tabular-nums">{{ $stats['unread_messages'] }}</p>
+        <div class="border-b lg:border-b-0 sm:border-r lg:border-r border-[#e3e8f0] p-5 sm:p-6">
+            <dt class="text-sm text-[#475569]">Messages non lus</dt>
+            <dd class="mt-2 font-display font-bold text-4xl text-[#134e6f] tabular-nums">{{ $stats['unread_messages'] }}</dd>
         </div>
 
-        <div class="border border-[#e3e8f0] bg-white p-6">
-            <p class="text-xs uppercase tracking-wider text-[#475569]">Publications en ligne</p>
-            <p class="mt-2 font-display font-bold text-3xl text-[#134e6f] tabular-nums">{{ $stats['published_posts'] }}</p>
+        <div class="border-r border-[#e3e8f0] p-5 sm:p-6">
+            <dt class="text-sm text-[#475569]">Publications en ligne</dt>
+            <dd class="mt-2 font-display font-bold text-4xl text-[#134e6f] tabular-nums">{{ $stats['published_posts'] }}</dd>
         </div>
 
-        <div class="border border-[#e3e8f0] bg-white p-6">
-            <p class="text-xs uppercase tracking-wider text-[#475569]">Médias enregistrés</p>
-            <p class="mt-2 font-display font-bold text-3xl text-[#134e6f] tabular-nums">{{ $stats['media_count'] }}</p>
+        <div class="p-5 sm:p-6">
+            <dt class="text-sm text-[#475569]">Médias enregistrés</dt>
+            <dd class="mt-2 font-display font-bold text-4xl text-[#134e6f] tabular-nums">{{ $stats['media_count'] }}</dd>
         </div>
-    </div>
+    </dl>
 
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
         <div class="border border-[#e3e8f0] bg-white p-6 space-y-4">

@@ -4,47 +4,43 @@
 @section('description', $program->seo_description ?: ($program->summary ?: 'Filière ' . $program->name . " à l'Institut Technique Industriel de Goma (ITIG Don Bosco)."))
 
 @section('content')
-    <section class="max-w-7xl mx-auto px-6 md:px-12 pt-14 md:pt-20 pb-16 border-b border-[#e3e8f0]">
-        <nav aria-label="Fil d'Ariane" class="flex items-center gap-2.5 text-xs uppercase tracking-[0.12em] text-[#475569] mb-8">
-            <a href="{{ route('programs.index') }}" class="hover:text-[#134e6f] transition-colors py-1">Filières</a>
-            <x-icon name="chevron-right" class="w-3.5 h-3.5 text-[#475569]" />
-            <span class="text-[#111827] font-medium">{{ $program->name }}</span>
-        </nav>
+    <header class="page-intro">
+        <div class="page-intro__inner page-intro__grid">
+            <div class="page-intro__main">
+                <nav aria-label="Fil d'Ariane" class="mb-8 flex items-center gap-2.5 text-sm text-white/85">
+                    <a href="{{ route('programs.index') }}" class="min-h-[44px] inline-flex items-center hover:text-white">Filières</a>
+                    <x-icon name="chevron-right" class="w-4 h-4 text-white/70" />
+                    <span>{{ $program->name }}</span>
+                </nav>
 
-        <div class="flex flex-wrap items-center gap-4 mb-5">
-            @if($program->code)
-                <span class="font-display text-xs font-semibold tracking-[0.14em] text-[#475569] tabular-nums">
-                    FILIÈRE {{ $program->code }}
-                </span>
-            @endif
-            @if($program->isUpcoming())
-                <span class="inline-flex items-center px-2.5 py-0.5 text-[11px] font-medium uppercase tracking-[0.14em] text-[#2e7d32] border border-[#2e7d32]/30">
-                    Ouverture prochaine
-                </span>
-            @endif
-        </div>
+                <h1 class="page-intro__title">{{ $program->name }}</h1>
 
-        <h1 class="type-hero font-bold text-[#134e6f]">
-            {{ $program->name }}
-        </h1>
-
-        @if($program->summary)
-            <p class="mt-6 text-base sm:text-lg leading-[1.65] text-[#1e293b] max-w-[65ch]">
-                {{ $program->summary }}
-            </p>
-        @endif
-
-        @if($program->image_path)
-            <div class="mt-12">
-                <x-editorial-frame
-                    :src="asset('storage/' . $program->image_path)"
-                    :alt="$program->name"
-                    aspect="aspect-[16/9] md:aspect-[21/9]"
-                    :eager="true"
-                />
+                @if($program->summary)
+                    <p class="page-intro__lead">{{ $program->summary }}</p>
+                @endif
             </div>
-        @endif
-    </section>
+
+            <div class="page-intro__aside">
+                @if($program->code)
+                    <p class="page-intro__aside-label">Filière {{ $program->code }}</p>
+                @endif
+                <p class="page-intro__aside-label mt-2">
+                    {{ $program->isUpcoming() ? 'Ouverture prochaine' : 'Filière active' }}
+                </p>
+            </div>
+        </div>
+    </header>
+
+    @if($program->image_path)
+        <div class="max-w-7xl mx-auto px-6 md:px-12 py-12 md:py-16">
+            <x-editorial-frame
+                :src="asset('storage/' . $program->image_path)"
+                :alt="$program->name"
+                aspect="aspect-[16/9] md:aspect-[21/9]"
+                :eager="true"
+            />
+        </div>
+    @endif
 
     <section class="max-w-7xl mx-auto px-6 md:px-12 py-16 md:py-24 grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16">
         <div class="lg:col-span-8 space-y-12 max-w-[68ch]">
@@ -97,7 +93,7 @@
 
             @if($site->bool('admissions_open', true))
                 <div class="border border-[#e3e8f0] bg-white p-8 space-y-5">
-                    <p class="text-xs uppercase tracking-[0.14em] text-[#2e7d32] font-medium">Orientation</p>
+                    <p class="text-base text-[#2e7d32] font-medium">Orientation</p>
                     <h2 class="font-display font-semibold text-xl tracking-[-0.02em] text-[#134e6f]">
                         {{ $program->isUpcoming() ? "Être informé de l'ouverture" : 'Intégrer cette filière' }}
                     </h2>
@@ -112,7 +108,7 @@
 
             @if($otherPrograms->isNotEmpty())
                 <div class="border-t border-[#e3e8f0] pt-6 space-y-4">
-                    <p class="text-xs uppercase tracking-[0.14em] text-[#475569] font-medium">Autres filières</p>
+                    <p class="text-base text-[#475569] font-medium">Autres filières</p>
                     <ul class="divide-y divide-[#e3e8f0] text-sm">
                         @foreach($otherPrograms as $other)
                             <li>
@@ -120,7 +116,7 @@
                                    class="text-[#1e293b] hover:text-[#134e6f] transition-colors flex items-center justify-between min-h-[44px] py-2">
                                     <span>{{ $other->name }}</span>
                                     @if($other->isUpcoming())
-                                        <span class="text-[11px] uppercase tracking-[0.12em] text-[#2e7d32]">Prochainement</span>
+                                        <span class="text-sm text-[#2e7d32]">Prochainement</span>
                                     @else
                                         <x-icon name="arrow-right" class="w-4 h-4 text-[#475569]" />
                                     @endif
@@ -145,7 +141,7 @@
                     @foreach($relatedPosts as $post)
                         <article class="border-b border-[#e3e8f0] pb-6 space-y-3">
                             @if($post->published_at)
-                                <time class="text-xs uppercase tracking-[0.12em] text-[#475569]" datetime="{{ $post->published_at->toDateString() }}">
+                                <time class="text-sm text-[#475569]" datetime="{{ $post->published_at->toDateString() }}">
                                     {{ $post->published_at->translatedFormat('d M Y') }}
                                 </time>
                             @endif

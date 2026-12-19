@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\HeroSlide;
 use App\Models\Setting;
 use App\Services\MediaService;
 use App\Services\SiteContextService;
@@ -35,6 +36,7 @@ class AdminSettingController extends Controller
                 $setting->update([
                     'value' => $request->has("settings.{$setting->key}") ? '1' : '0',
                 ]);
+
                 continue;
             }
 
@@ -42,6 +44,7 @@ class AdminSettingController extends Controller
                 if ($request->boolean("remove_{$setting->key}")) {
                     $setting->update(['value' => null]);
                 }
+
                 continue;
             }
 
@@ -64,6 +67,7 @@ class AdminSettingController extends Controller
         }
 
         $siteContext->clearCache();
+        HeroSlide::clearHeroCache();
 
         return redirect()
             ->route('admin.settings.edit')

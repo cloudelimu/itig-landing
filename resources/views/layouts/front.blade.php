@@ -34,12 +34,8 @@
     <meta name="twitter:description" content="{!! $safeAttrDescription !!}">
     <meta name="twitter:image" content="{{ $metaImage }}">
 
-    {{-- Fonts: Montserrat (500, 600, 700) + Geist (400, 500, 600) --}}
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Montserrat:wght@500;600;700&display=swap" rel="stylesheet">
-
     @vite(['resources/css/app.css', 'resources/js/app.js'])
+    @stack('head')
 
     {{-- Structured Data (EducationalOrganization) --}}
     @php
@@ -70,7 +66,7 @@
     <script type="application/ld+json">{!! json_encode($schemaOrg, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) !!}</script>
     @stack('head')
 </head>
-<body class="bg-[#f8fafc] text-[#111827] antialiased min-h-[100dvh] flex flex-col">
+<body data-lenis class="bg-itig-bg text-itig-ink antialiased min-h-[100dvh] flex flex-col">
     <a href="#main-content" class="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:bg-[#134e6f] focus:text-white focus:px-4 focus:py-2 focus:text-sm focus:font-medium">
         Aller au contenu principal
     </a>
@@ -260,5 +256,6 @@
             </div>
         </div>
     </footer>
+    @stack('scripts')
 </body>
 </html>

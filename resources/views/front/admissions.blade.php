@@ -4,16 +4,20 @@
 @section('description', "Informations d'admission et formulaire de pré-inscription ou d'orientation à l'Institut Technique Industriel de Goma (ITIG Don Bosco).")
 
 @section('content')
-    <section class="max-w-7xl mx-auto px-6 md:px-12 pt-16 md:pt-28 pb-14 border-b border-[#e3e8f0]">
-        <p class="text-xs uppercase tracking-[0.14em] text-[#2e7d32] font-medium">
-            Secrétariat des admissions
-        </p>
-        <h1 class="mt-4 type-hero font-bold text-[#134e6f]">
-            Admissions &amp; Pré-inscription
-        </h1>
-        <p class="mt-6 text-base sm:text-lg leading-[1.65] text-[#1e293b] max-w-[62ch]">
-            Déposez une demande d'orientation ou de pré-inscription auprès de l'ITIG Don Bosco à Goma.
-        </p>
+    <section class="page-intro">
+        <div class="page-intro__inner page-intro__grid">
+            <div class="page-intro__main">
+                <h1 class="page-intro__title">Admissions &amp; pré-inscription</h1>
+                <p class="page-intro__lead">
+                    Déposez une demande d'orientation ou de pré-inscription auprès de l'ITIG Don Bosco à Goma.
+                </p>
+            </div>
+
+            <div class="page-intro__aside">
+                <p class="page-intro__aside-label">Secrétariat des admissions</p>
+                <p class="page-intro__aside-label mt-3">Demande d'orientation et pré-inscription.</p>
+            </div>
+        </div>
     </section>
 
     <section class="max-w-7xl mx-auto px-6 md:px-12 py-16 md:py-24 grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
@@ -93,14 +97,14 @@
                         <label for="full_name" class="block text-sm font-medium text-[#111827] mb-2">Nom complet du candidat *</label>
                         <input type="text" name="full_name" id="full_name" value="{{ old('full_name') }}" required
                                class="w-full min-h-[46px] border border-[#e3e8f0] bg-[#f8fafc] px-4 py-2.5 text-sm text-[#111827] focus:border-[#134e6f] focus:bg-white focus:outline-none">
-                        @error('full_name') <p class="mt-1 text-xs text-red-600">{{ $message }}</p> @enderror
+                        @error('full_name') <p class="mt-1 text-sm text-red-700">{{ $message }}</p> @enderror
                     </div>
 
                     <div>
                         <label for="phone" class="block text-sm font-medium text-[#111827] mb-2">Téléphone *</label>
                         <input type="tel" name="phone" id="phone" value="{{ old('phone') }}" required
                                class="w-full min-h-[46px] border border-[#e3e8f0] bg-[#f8fafc] px-4 py-2.5 text-sm text-[#111827] focus:border-[#134e6f] focus:bg-white focus:outline-none">
-                        @error('phone') <p class="mt-1 text-xs text-red-600">{{ $message }}</p> @enderror
+                        @error('phone') <p class="mt-1 text-sm text-red-700">{{ $message }}</p> @enderror
                     </div>
                 </div>
 

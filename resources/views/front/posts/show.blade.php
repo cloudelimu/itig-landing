@@ -8,55 +8,63 @@
 @endif
 
 @section('content')
-    <article class="max-w-3xl mx-auto px-6 md:px-8 pt-14 md:pt-24 pb-20">
-        <nav aria-label="Fil d'Ariane" class="flex items-center gap-2.5 text-xs uppercase tracking-[0.12em] text-[#475569] mb-8">
-            <a href="{{ route('posts.index') }}" class="hover:text-[#134e6f] transition-colors py-1">Réel &amp; Actus</a>
-            @if($post->category)
-                <x-icon name="chevron-right" class="w-3.5 h-3.5 text-[#475569]" />
-                <span class="text-[#2e7d32] font-medium">{{ $post->category }}</span>
-            @endif
-        </nav>
+    <article>
+        <header class="page-intro">
+            <div class="page-intro__inner page-intro__grid">
+                <div class="page-intro__main">
+                    <nav aria-label="Fil d'Ariane" class="mb-8 flex items-center gap-2.5 text-sm text-white/85">
+                        <a href="{{ route('posts.index') }}" class="min-h-[44px] inline-flex items-center hover:text-white">Réel &amp; actualités</a>
+                        @if($post->category)
+                            <x-icon name="chevron-right" class="w-4 h-4 text-white/70" />
+                            <span>{{ $post->category }}</span>
+                        @endif
+                    </nav>
 
-        <h1 class="type-section sm:text-4xl font-bold text-[#134e6f]">
-            {{ $post->title }}
-        </h1>
+                    <h1 class="page-intro__title">{{ $post->title }}</h1>
 
-        <div class="mt-6 flex flex-wrap items-center gap-4 text-xs uppercase tracking-[0.12em] text-[#475569] pb-8 border-b border-[#e3e8f0]">
-            @if($post->published_at)
-                <time datetime="{{ $post->published_at->toDateString() }}">
-                    Publié le {{ $post->published_at->translatedFormat('d F Y') }}
-                </time>
-            @endif
-            @if($post->program)
-                <span>• Filière : <a href="{{ route('programs.show', $post->program->slug) }}" class="text-[#134e6f] hover:underline">{{ $post->program->name }}</a></span>
-            @endif
-            @if($post->context_note)
-                <span>• {{ $post->context_note }}</span>
-            @endif
-        </div>
+                    @if($post->excerpt)
+                        <p class="page-intro__lead">{{ $post->excerpt }}</p>
+                    @endif
+                </div>
 
-        @if($post->image_path)
-            <div class="mt-10">
+                <div class="page-intro__aside space-y-3">
+                    @if($post->published_at)
+                        <p class="page-intro__aside-label">Publié le</p>
+                        <time class="page-intro__aside-label block" datetime="{{ $post->published_at->toDateString() }}">
+                            {{ $post->published_at->translatedFormat('d F Y') }}
+                        </time>
+                    @endif
+                    @if($post->program)
+                        <p class="page-intro__aside-label">
+                            Filière :
+                            <a href="{{ route('programs.show', $post->program->slug) }}" class="underline underline-offset-4">
+                                {{ $post->program->name }}
+                            </a>
+                        </p>
+                    @endif
+                    @if($post->context_note)
+                        <p class="page-intro__aside-label">{{ $post->context_note }}</p>
+                    @endif
+                </div>
+            </div>
+        </header>
+
+        <div class="max-w-5xl mx-auto px-6 md:px-12 py-16 md:py-24">
+            @if($post->image_path)
                 <x-editorial-frame
                     :src="asset('storage/' . $post->image_path)"
                     :alt="$post->title"
                     aspect="aspect-[16/9]"
                     :eager="true"
                 />
-            </div>
-        @endif
+            @endif
 
-        @if($post->excerpt)
-            <p class="mt-10 text-lg text-[#1e293b] font-medium leading-[1.65] max-w-[65ch]">
-                {{ $post->excerpt }}
-            </p>
-        @endif
-
-        @if($post->body)
-            <div class="mt-8 text-base text-[#1e293b] leading-[1.75] whitespace-pre-line max-w-[65ch]">
-                {{ $post->body }}
-            </div>
-        @endif
+            @if($post->body)
+                <div class="mt-10 max-w-[68ch] text-base leading-[1.75] text-[#1e293b] whitespace-pre-line">
+                    {{ $post->body }}
+                </div>
+            @endif
+        </div>
     </article>
 
     @if($relatedPosts->isNotEmpty())
@@ -71,7 +79,7 @@
                     @foreach($relatedPosts as $item)
                         <article class="border-b border-[#e3e8f0] pb-6 space-y-2.5">
                             @if($item->published_at)
-                                <time class="text-xs uppercase tracking-[0.12em] text-[#475569]" datetime="{{ $item->published_at->toDateString() }}">
+                                <time class="text-sm text-[#475569]" datetime="{{ $item->published_at->toDateString() }}">
                                     {{ $item->published_at->translatedFormat('d M Y') }}
                                 </time>
                             @endif

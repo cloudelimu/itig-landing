@@ -1,8 +1,58 @@
+import Lenis from 'lenis';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+
+gsap.registerPlugin(ScrollTrigger);
+
 document.documentElement.classList.add('js-ready');
 
 document.addEventListener('DOMContentLoaded', () => {
-    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+    const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const prefersReducedMotion = reducedMotionQuery.matches;
+    const smoothScrollAllowed = document.body.hasAttribute('data-lenis');
+    let lenis = null;
+
+    const lenisFrame = (time) => {
+        lenis?.raf(time * 1000);
+    };
+
+    const syncSmoothScroll = () => {
+        const shouldUseLenis = smoothScrollAllowed && !reducedMotionQuery.matches;
+
+        if (shouldUseLenis && !lenis) {
+            lenis = new Lenis({
+                autoRaf: false,
+                smoothWheel: true,
+                syncTouch: false,
+            });
+            lenis.on('scroll', ScrollTrigger.update);
+            gsap.ticker.add(lenisFrame);
+            gsap.ticker.lagSmoothing(0);
+        } else if (!shouldUseLenis && lenis) {
+            gsap.ticker.remove(lenisFrame);
+            lenis.destroy();
+            lenis = null;
+            gsap.ticker.lagSmoothing(500, 33);
+        }
+    };
+
+    syncSmoothScroll();
+    reducedMotionQuery.addEventListener('change', syncSmoothScroll);
+
+    window.addEventListener('pagehide', (event) => {
+        if (event.persisted) {
+            return;
+        }
+
+        if (lenis) {
+            gsap.ticker.remove(lenisFrame);
+            lenis.destroy();
+            lenis = null;
+            gsap.ticker.lagSmoothing(500, 33);
+        }
+
+        reducedMotionQuery.removeEventListener('change', syncSmoothScroll);
+    });
 
     // 1. Mobile navigation glass overlay (Escape-dismissible, focus-managed, body scroll lock)
     const toggleBtn = document.getElementById('mobile-menu-toggle');
@@ -15,6 +65,7 @@ document.addEventListener('DOMContentLoaded', () => {
             toggleBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
             toggleBtn.setAttribute('aria-label', open ? 'Fermer le menu' : 'Ouvrir le menu');
             document.body.style.overflow = open ? 'hidden' : '';
+            open ? lenis?.stop() : lenis?.start();
 
             overlay.querySelectorAll('a, button').forEach((el) => {
                 if (open) {
@@ -30,6 +81,10 @@ document.addEventListener('DOMContentLoaded', () => {
         toggleBtn.addEventListener('click', () => {
             const isOpen = overlay.getAttribute('data-open') === 'true';
             setOverlayState(!isOpen);
+
+            if (!isOpen) {
+                overlay.querySelector('a, button')?.focus();
+            }
         });
 
         overlay.querySelectorAll('a').forEach((link) => {
@@ -37,19 +92,39 @@ document.addEventListener('DOMContentLoaded', () => {
         });
 
         document.addEventListener('keydown', (event) => {
-            if (event.key === 'Escape' && overlay.getAttribute('data-open') === 'true') {
+            if (overlay.getAttribute('data-open') !== 'true') {
+                return;
+            }
+
+            if (event.key === 'Escape') {
                 setOverlayState(false);
                 toggleBtn.focus();
+
+                return;
+            }
+
+            if (event.key === 'Tab') {
+                const focusableElements = [...overlay.querySelectorAll('a[href], button:not(:disabled)')];
+                const firstElement = focusableElements[0];
+                const lastElement = focusableElements[focusableElements.length - 1];
+
+                if (event.shiftKey && document.activeElement === firstElement) {
+                    event.preventDefault();
+                    lastElement?.focus();
+                } else if (!event.shiftKey && document.activeElement === lastElement) {
+                    event.preventDefault();
+                    firstElement?.focus();
+                }
             }
         });
     }
 
-    // 2. Fullscreen Horizontal Scroll-Driven Hero
+    // 2. Desktop horizontal hero, with a vertical sequence as the no-motion fallback.
     const heroScroller = document.querySelector('[data-hero-scroller]');
     const heroTrack = document.querySelector('[data-hero-track]');
     const heroSlides = document.querySelectorAll('[data-hero-slide]');
 
-    if (heroScroller && heroTrack && heroSlides.length > 1 && !prefersReducedMotion) {
+    if (heroScroller && heroTrack instanceof HTMLElement && heroSlides.length > 1) {
         const slideCount = heroSlides.length;
         const dots = document.querySelectorAll('[data-hero-dot]');
         const counterEl = document.querySelector('[data-hero-counter]');
@@ -58,23 +133,28 @@ document.addEventListener('DOMContentLoaded', () => {
         const nextBtn = document.querySelector('[data-hero-next]');
 
         let activeIndex = 0;
-        let heroTicking = false;
+        let heroTrigger = null;
 
-        const syncIndicators = (index, progress) => {
-            activeIndex = index;
+        const syncIndicators = (progress) => {
+            activeIndex = Math.min(slideCount - 1, Math.max(0, Math.round(progress * (slideCount - 1))));
+
             dots.forEach((dot, idx) => {
-                const isActive = idx === index;
+                const isActive = idx === activeIndex;
                 dot.setAttribute('aria-current', isActive ? 'true' : 'false');
-                dot.classList.toggle('w-8', isActive);
-                dot.classList.toggle('bg-[#134e6f]', isActive);
-                dot.classList.toggle('w-2.5', !isActive);
-                dot.classList.toggle('bg-[#134e6f]/25', !isActive);
+                dot.classList.toggle('bg-white', isActive);
+                dot.classList.toggle('bg-transparent', !isActive);
             });
 
             if (counterEl) {
-                const cur = String(index + 1).padStart(2, '0');
-                const tot = String(slideCount).padStart(2, '0');
-                counterEl.textContent = `${cur} / ${tot}`;
+                counterEl.textContent = `${activeIndex + 1} / ${slideCount}`;
+            }
+
+            if (prevBtn instanceof HTMLButtonElement) {
+                prevBtn.disabled = activeIndex === 0;
+            }
+
+            if (nextBtn instanceof HTMLButtonElement) {
+                nextBtn.disabled = activeIndex === slideCount - 1;
             }
 
             if (heroProgressEl) {
@@ -82,44 +162,27 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         };
 
-        const updateHeroHorizontal = () => {
-            const rect = heroScroller.getBoundingClientRect();
-            const scrollable = heroScroller.offsetHeight - window.innerHeight;
-            const progress = scrollable > 0 ? Math.min(1, Math.max(0, -rect.top / scrollable)) : 0;
-            const maxShiftVw = (slideCount - 1) * 100;
-
-            heroTrack.style.transform = `translate3d(${-progress * maxShiftVw}vw, 0, 0)`;
-
-            const nearest = Math.min(slideCount - 1, Math.max(0, Math.round(progress * (slideCount - 1))));
-            syncIndicators(nearest, progress);
-            heroTicking = false;
-        };
-
         const scrollToSlide = (targetIndex) => {
             const clamped = Math.min(slideCount - 1, Math.max(0, targetIndex));
-            const scrollerTop = heroScroller.getBoundingClientRect().top + window.scrollY;
-            const scrollable = heroScroller.offsetHeight - window.innerHeight;
-            const targetY = scrollerTop + (scrollable * clamped) / (slideCount - 1);
 
-            window.scrollTo({
-                top: targetY,
-                behavior: 'smooth',
-            });
+            if (!heroTrigger) {
+                heroSlides[clamped]?.scrollIntoView({
+                    behavior: reducedMotionQuery.matches ? 'auto' : 'smooth',
+                    block: 'start',
+                });
+
+                return;
+            }
+
+            const targetY = heroTrigger.start
+                + ((heroTrigger.end - heroTrigger.start) * clamped) / (slideCount - 1);
+
+            if (lenis) {
+                lenis.scrollTo(targetY, { duration: 0.8 });
+            } else {
+                window.scrollTo({ top: targetY, behavior: 'smooth' });
+            }
         };
-
-        window.addEventListener('scroll', () => {
-            if (!heroTicking) {
-                requestAnimationFrame(updateHeroHorizontal);
-                heroTicking = true;
-            }
-        }, { passive: true });
-
-        window.addEventListener('resize', () => {
-            if (!heroTicking) {
-                requestAnimationFrame(updateHeroHorizontal);
-                heroTicking = true;
-            }
-        }, { passive: true });
 
         dots.forEach((dot) => {
             dot.addEventListener('click', () => {
@@ -130,35 +193,47 @@ document.addEventListener('DOMContentLoaded', () => {
 
         prevBtn?.addEventListener('click', () => scrollToSlide(activeIndex - 1));
         nextBtn?.addEventListener('click', () => scrollToSlide(activeIndex + 1));
+        syncIndicators(0);
 
-        updateHeroHorizontal();
+        const media = gsap.matchMedia();
+        media.add(
+            '(min-width: 80rem) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)',
+            () => {
+                heroScroller.setAttribute('data-horizontal', 'true');
+
+                const timeline = gsap.timeline({
+                    scrollTrigger: {
+                        trigger: heroScroller,
+                        start: 'top top',
+                        end: () => `+=${(slideCount - 1) * window.innerWidth}`,
+                        pin: heroScroller.querySelector('[data-hero-viewport]'),
+                        scrub: 0.65,
+                        anticipatePin: 1,
+                        invalidateOnRefresh: true,
+                        onUpdate: (self) => syncIndicators(self.progress),
+                        onRefresh: (self) => syncIndicators(self.progress),
+                    },
+                });
+
+                timeline.to(heroTrack, {
+                    x: () => -(slideCount - 1) * window.innerWidth,
+                    ease: 'none',
+                });
+
+                heroTrigger = timeline.scrollTrigger;
+                ScrollTrigger.refresh();
+
+                return () => {
+                    heroScroller.removeAttribute('data-horizontal');
+                    heroTrigger = null;
+                    syncIndicators(0);
+                };
+            },
+        );
+
     }
 
-    // 3. Architectural Specimen Card pointer-tracking glow (rAF-throttled, fine pointer only)
-    const specimenCard = document.getElementById('itig-specimen-card');
-    const specimenGlow = document.getElementById('itig-specimen-glow');
-
-    if (specimenCard && specimenGlow && !prefersReducedMotion && finePointer) {
-        let glowFrame = null;
-
-        specimenCard.addEventListener('pointermove', (event) => {
-            if (glowFrame) return;
-            glowFrame = requestAnimationFrame(() => {
-                const rect = specimenCard.getBoundingClientRect();
-                const x = ((event.clientX - rect.left) / rect.width) * 100;
-                const y = ((event.clientY - rect.top) / rect.height) * 100;
-                specimenGlow.style.background = `radial-gradient(360px circle at ${x}% ${y}%, rgba(19, 78, 111, 0.08), transparent 65%)`;
-                specimenGlow.style.opacity = '1';
-                glowFrame = null;
-            });
-        });
-
-        specimenCard.addEventListener('pointerleave', () => {
-            specimenGlow.style.opacity = '0';
-        });
-    }
-
-    // 4. Monumental Program Index (single-open accordion + left accent bar sync)
+    // 3. Program index (single-open accordion + left accent bar sync)
     const programTriggers = document.querySelectorAll('[data-program-trigger]');
     programTriggers.forEach((trigger) => {
         trigger.addEventListener('click', () => {
@@ -188,7 +263,7 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
-    // 5. Header scroll progress hairline (passive, rAF-throttled)
+    // 4. Header scroll progress hairline (passive, rAF-throttled)
     const progressBar = document.getElementById('scroll-progress-bar');
     if (progressBar && !prefersReducedMotion) {
         let ticking = false;
@@ -199,16 +274,18 @@ document.addEventListener('DOMContentLoaded', () => {
             ticking = false;
         };
 
-        window.addEventListener('scroll', () => {
+        const updateOnScroll = () => {
             if (!ticking) {
                 requestAnimationFrame(updateProgress);
                 ticking = true;
             }
-        }, { passive: true });
+        };
+
+        window.addEventListener('scroll', updateOnScroll, { passive: true });
         updateProgress();
     }
 
-    // 6. IntersectionObserver scroll reveal
+    // 5. IntersectionObserver scroll reveal
     const revealEls = document.querySelectorAll('[data-reveal]');
     if (prefersReducedMotion || !('IntersectionObserver' in window)) {
         revealEls.forEach((el) => el.classList.add('is-visible'));

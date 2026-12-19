@@ -63,6 +63,8 @@ if ($adminSlug !== '') {
                 Route::get('/parametres', [AdminSettingController::class, 'edit'])->name('settings.edit');
                 Route::put('/parametres', [AdminSettingController::class, 'update'])->name('settings.update');
 
+                Route::patch('hero-slides/reorder', [AdminHeroSlideController::class, 'reorder'])->name('hero-slides.reorder');
+                Route::patch('hero-slides/{heroSlide}/toggle', [AdminHeroSlideController::class, 'toggle'])->name('hero-slides.toggle');
                 Route::resource('hero-slides', AdminHeroSlideController::class)
                     ->except(['show'])
                     ->names('hero-slides');

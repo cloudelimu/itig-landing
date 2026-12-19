@@ -4,23 +4,30 @@
 @section('description', "Actualités, événements, projets d'élèves et vie de l'Institut Technique Industriel de Goma (ITIG Don Bosco).")
 
 @section('content')
-    <section class="max-w-7xl mx-auto px-6 md:px-12 pt-16 md:pt-28 pb-14 border-b border-[#e3e8f0]">
-        <p class="text-xs uppercase tracking-[0.14em] text-[#475569] font-medium">
-            Vie de l'établissement &amp; Ateliers
-        </p>
-        <h1 class="mt-4 type-hero font-bold text-[#134e6f]">
-            Réel &amp; Actualités
-        </h1>
+    <section class="page-intro">
+        <div class="page-intro__inner page-intro__grid">
+            <div class="page-intro__main">
+                <h1 class="page-intro__title">Réel &amp; actualités</h1>
+                <p class="page-intro__lead">
+                    Les publications de l'ITIG : vie de l'établissement, travaux d'atelier et événements.
+                </p>
+            </div>
+
+            <div class="page-intro__aside">
+                <p class="page-intro__aside-label">Journal de l'école</p>
+                <p class="page-intro__aside-label mt-3">Des informations publiées par l'équipe de l'ITIG Don Bosco.</p>
+            </div>
+        </div>
 
         @if($categories->isNotEmpty())
-            <div class="mt-10 flex flex-wrap items-center gap-3">
+            <div class="page-intro__inner mt-10 flex flex-wrap items-center gap-3">
                 <a href="{{ route('posts.index') }}"
-                   class="px-4 min-h-[40px] inline-flex items-center text-xs uppercase tracking-[0.12em] font-medium border {{ $activeCategory === '' ? 'bg-[#134e6f] text-white border-[#134e6f]' : 'border-[#e3e8f0] bg-white text-[#475569] hover:border-[#134e6f]' }} transition-colors">
+                   class="px-4 min-h-[44px] inline-flex items-center text-sm font-medium border {{ $activeCategory === '' ? 'bg-white text-[#134e6f] border-white' : 'border-white/60 text-white hover:bg-white/10' }} transition-colors">
                     Tout
                 </a>
                 @foreach($categories as $category)
                     <a href="{{ route('posts.index', ['categorie' => $category]) }}"
-                       class="px-4 min-h-[40px] inline-flex items-center text-xs uppercase tracking-[0.12em] font-medium border {{ $activeCategory === $category ? 'bg-[#134e6f] text-white border-[#134e6f]' : 'border-[#e3e8f0] bg-white text-[#475569] hover:border-[#134e6f]' }} transition-colors">
+                       class="px-4 min-h-[44px] inline-flex items-center text-sm font-medium border {{ $activeCategory === $category ? 'bg-white text-[#134e6f] border-white' : 'border-white/60 text-white hover:bg-white/10' }} transition-colors">
                         {{ $category }}
                     </a>
                 @endforeach
@@ -54,14 +61,14 @@
                                 </a>
                             @endif
 
-                            <div class="flex flex-wrap items-center gap-2.5 text-xs uppercase tracking-[0.12em] text-[#475569]">
+                            <div class="flex flex-wrap items-center gap-2.5 text-sm text-[#475569]">
                                 @if($post->published_at)
                                     <time datetime="{{ $post->published_at->toDateString() }}">
                                         {{ $post->published_at->translatedFormat('d M Y') }}
                                     </time>
                                 @endif
                                 @if($post->category)
-                                    <span class="text-[#2e7d32] font-medium">• {{ $post->category }}</span>
+                                    <span class="text-[#2e7d32] font-medium">{{ $post->category }}</span>
                                 @endif
                             </div>
 

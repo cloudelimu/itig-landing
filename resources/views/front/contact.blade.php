@@ -4,16 +4,21 @@
 @section('description', "Contacter l'Institut Technique Industriel de Goma (ITIG Don Bosco) et consulter les informations officielles de localisation.")
 
 @section('content')
-    <section class="max-w-7xl mx-auto px-6 md:px-12 pt-16 md:pt-28 pb-14 border-b border-[#e3e8f0]">
-        <p class="text-xs uppercase tracking-[0.14em] text-[#475569] font-medium">
-            Goma • Nord-Kivu
-        </p>
-        <h1 class="mt-4 type-hero font-bold text-[#134e6f]">
-            Contact &amp; Localisation
-        </h1>
-        <p class="mt-6 text-base sm:text-lg leading-[1.65] text-[#1e293b] max-w-[62ch]">
-            Écrivez directement à l'administration de l'ITIG Don Bosco pour toute question administrative, pédagogique ou technique.
-        </p>
+    <section class="page-intro">
+        <div class="page-intro__inner page-intro__grid">
+            <div class="page-intro__main">
+                <h1 class="page-intro__title">Contact &amp; localisation</h1>
+                <p class="page-intro__lead">
+                    Écrivez directement à l'administration de l'ITIG Don Bosco pour toute question administrative, pédagogique ou technique.
+                </p>
+            </div>
+
+            <div class="page-intro__aside">
+                <p class="page-intro__aside-label">Institut Technique Industriel de Goma</p>
+                <span class="page-intro__aside-value">Goma</span>
+                <p class="page-intro__aside-label mt-2">Nord-Kivu, RDC</p>
+            </div>
+        </div>
     </section>
 
     <section class="max-w-7xl mx-auto px-6 md:px-12 py-16 md:py-24 grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
@@ -26,7 +31,7 @@
                         <div class="flex items-start gap-3">
                             <x-icon name="map-pin" class="w-4 h-4 text-[#134e6f] shrink-0 mt-0.5" />
                             <div>
-                                <dt class="text-[11px] uppercase tracking-[0.14em] text-[#475569]">Adresse</dt>
+                                <dt class="text-sm font-medium text-[#475569]">Adresse</dt>
                                 <dd class="mt-1 text-[#111827]">{{ $site->get('contact_address') }}</dd>
                             </div>
                         </div>
@@ -36,7 +41,7 @@
                         <div class="flex items-start gap-3">
                             <x-icon name="phone" class="w-4 h-4 text-[#134e6f] shrink-0 mt-0.5" />
                             <div>
-                                <dt class="text-[11px] uppercase tracking-[0.14em] text-[#475569]">Téléphone</dt>
+                                <dt class="text-sm font-medium text-[#475569]">Téléphone</dt>
                                 <dd class="mt-1 text-[#111827]">
                                     <a href="tel:{{ preg_replace('/\s+/', '', $site->get('contact_phone')) }}" class="hover:text-[#134e6f]">
                                         {{ $site->get('contact_phone') }}
@@ -50,7 +55,7 @@
                         <div class="flex items-start gap-3">
                             <x-icon name="mail" class="w-4 h-4 text-[#134e6f] shrink-0 mt-0.5" />
                             <div>
-                                <dt class="text-[11px] uppercase tracking-[0.14em] text-[#475569]">E-mail</dt>
+                                <dt class="text-sm font-medium text-[#475569]">E-mail</dt>
                                 <dd class="mt-1 text-[#111827]">
                                     <a href="mailto:{{ $site->get('contact_email') }}" class="hover:text-[#134e6f]">
                                         {{ $site->get('contact_email') }}
@@ -64,7 +69,7 @@
                         <div class="flex items-start gap-3">
                             <x-icon name="clock" class="w-4 h-4 text-[#134e6f] shrink-0 mt-0.5" />
                             <div>
-                                <dt class="text-[11px] uppercase tracking-[0.14em] text-[#475569]">Horaires</dt>
+                                <dt class="text-sm font-medium text-[#475569]">Horaires</dt>
                                 <dd class="mt-1 text-[#111827]">{{ $site->get('contact_hours') }}</dd>
                             </div>
                         </div>
@@ -72,7 +77,7 @@
 
                     @if($site->filled('contact_location_note'))
                         <div class="pt-4 border-t border-[#e3e8f0]">
-                            <dt class="text-[11px] uppercase tracking-[0.14em] text-[#475569]">Repères à Goma</dt>
+                            <dt class="text-sm font-medium text-[#475569]">Repères à Goma</dt>
                             <dd class="mt-2 text-[#475569] leading-[1.65] whitespace-pre-line">{{ $site->get('contact_location_note') }}</dd>
                         </div>
                     @endif
@@ -112,14 +117,14 @@
                         <label for="full_name" class="block text-sm font-medium text-[#111827] mb-2">Nom complet *</label>
                         <input type="text" name="full_name" id="full_name" value="{{ old('full_name') }}" required
                                class="w-full min-h-[46px] border border-[#e3e8f0] bg-[#f8fafc] px-4 py-2.5 text-sm text-[#111827] focus:border-[#134e6f] focus:bg-white focus:outline-none">
-                        @error('full_name') <p class="mt-1 text-xs text-red-600">{{ $message }}</p> @enderror
+                        @error('full_name') <p class="mt-1 text-sm text-red-700">{{ $message }}</p> @enderror
                     </div>
 
                     <div>
                         <label for="email" class="block text-sm font-medium text-[#111827] mb-2">E-mail *</label>
                         <input type="email" name="email" id="email" value="{{ old('email') }}" required
                                class="w-full min-h-[46px] border border-[#e3e8f0] bg-[#f8fafc] px-4 py-2.5 text-sm text-[#111827] focus:border-[#134e6f] focus:bg-white focus:outline-none">
-                        @error('email') <p class="mt-1 text-xs text-red-600">{{ $message }}</p> @enderror
+                        @error('email') <p class="mt-1 text-sm text-red-700">{{ $message }}</p> @enderror
                     </div>
                 </div>
 
@@ -134,7 +139,7 @@
                         <label for="subject" class="block text-sm font-medium text-[#111827] mb-2">Objet *</label>
                         <input type="text" name="subject" id="subject" value="{{ old('subject') }}" required
                                class="w-full min-h-[46px] border border-[#e3e8f0] bg-[#f8fafc] px-4 py-2.5 text-sm text-[#111827] focus:border-[#134e6f] focus:bg-white focus:outline-none">
-                        @error('subject') <p class="mt-1 text-xs text-red-600">{{ $message }}</p> @enderror
+                        @error('subject') <p class="mt-1 text-sm text-red-700">{{ $message }}</p> @enderror
                     </div>
                 </div>
 
@@ -142,7 +147,7 @@
                     <label for="message" class="block text-sm font-medium text-[#111827] mb-2">Message *</label>
                     <textarea name="message" id="message" rows="5" required
                               class="w-full border border-[#e3e8f0] bg-[#f8fafc] px-4 py-3 text-sm text-[#111827] focus:border-[#134e6f] focus:bg-white focus:outline-none">{{ old('message') }}</textarea>
-                    @error('message') <p class="mt-1 text-xs text-red-600">{{ $message }}</p> @enderror
+                    @error('message') <p class="mt-1 text-sm text-red-700">{{ $message }}</p> @enderror
                 </div>
 
                 <x-button-cta type="submit" variant="primary" icon="arrow-up-right">

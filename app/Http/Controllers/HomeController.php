@@ -13,7 +13,7 @@ class HomeController extends Controller
 {
     public function __invoke(): View
     {
-        $heroSlides = HeroSlide::query()->active()->get();
+        $heroSlides = HeroSlide::getCachedActive();
         $programs = Program::query()->visible()->get();
         $keyFigures = KeyFigure::query()->active()->get();
 
