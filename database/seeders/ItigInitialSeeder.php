@@ -149,23 +149,25 @@ class ItigInitialSeeder extends Seeder
         // 5. Initial Hero Slides (editable & image-uploadable from Back-Office)
         if (HeroSlide::query()->count() === 0) {
             HeroSlide::create([
-                'eyebrow' => 'GOMA • DEPUIS 1981 • DON BOSCO',
+                'position' => 1,
+                'kicker' => 'GOMA • DEPUIS 1981 • DON BOSCO',
                 'title' => 'Intègre • Travailleur • Instruit • Généreux',
-                'subtitle' => 'Formation technique industrielle et éducation humaine dans l\'esprit de Saint Jean Bosco, au service des jeunes de Goma.',
-                'cta_label' => 'Découvrir les filières',
-                'cta_url' => '/filieres',
+                'description' => 'Formation technique industrielle et éducation humaine dans l\'esprit de Saint Jean Bosco, au service des jeunes de Goma.',
+                'image_alt' => 'Institut Technique Industriel de Goma, ITIG Don Bosco',
+                'cta1_label' => 'Découvrir les filières',
+                'cta1_url' => '/filieres',
                 'is_active' => true,
-                'sort_order' => 1,
             ]);
 
             HeroSlide::create([
-                'eyebrow' => 'L\'ATELIER COMME ÉCOLE DE VIE',
+                'position' => 2,
+                'kicker' => 'L\'ATELIER COMME ÉCOLE DE VIE',
                 'title' => 'La précision du geste, la droiture du cœur',
-                'subtitle' => 'Mécanique générale, Mécanique automobile, Électricité et Électronique : quatre ateliers en activité pour bâtir l\'avenir technique du Nord-Kivu.',
-                'cta_label' => 'L\'esprit de l\'école',
-                'cta_url' => '/ecole',
+                'description' => 'Mécanique générale, Mécanique automobile, Électricité et Électronique : quatre ateliers en activité pour bâtir l\'avenir technique du Nord-Kivu.',
+                'image_alt' => 'Formation technique dans les ateliers de l\'ITIG Don Bosco à Goma',
+                'cta1_label' => 'L\'esprit de l\'école',
+                'cta1_url' => '/ecole',
                 'is_active' => true,
-                'sort_order' => 2,
             ]);
         }
 

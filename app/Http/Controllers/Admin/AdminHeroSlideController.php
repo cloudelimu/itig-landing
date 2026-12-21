@@ -7,12 +7,13 @@ use App\Http\Requests\Admin\StoreHeroSlideRequest;
 use App\Http\Requests\Admin\UpdateHeroSlideRequest;
 use App\Models\HeroSlide;
 use App\Services\HeroImageService;
+use App\Services\HeroSlideSequenceLock;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 class AdminHeroSlideController extends Controller
@@ -47,14 +48,14 @@ class AdminHeroSlideController extends Controller
         return view('admin.hero-slides.form', compact('slide', 'activeCount'));
     }
 
-    public function store(StoreHeroSlideRequest $request, HeroImageService $imageService): RedirectResponse
-    {
+    public function store(
+        StoreHeroSlideRequest $request,
+        HeroImageService $imageService,
+        HeroSlideSequenceLock $sequenceLock
+    ): RedirectResponse {
         Gate::authorize('create', HeroSlide::class);
 
         $data = $this->extractPayload($request);
-        $data['position'] = $data['position'] > 0
-            ? $data['position']
-            : (((int) HeroSlide::query()->max('position')) + 1);
 
         $folder = now()->format('YmdHis').'-'.Str::random(8);
 
@@ -71,8 +72,20 @@ class AdminHeroSlideController extends Controller
             $data['image_mobile_variants'] = $processedMobile['variants'];
         }
 
-        HeroSlide::create($data);
-        $this->reindexPositions();
+        $sequenceLock->run(function () use (&$data): void {
+            if ($data['is_active'] && ! $this->hasActiveCapacity()) {
+                throw ValidationException::withMessages([
+                    'is_active' => 'Limite atteinte : 5 slides actives maximum sont autorisées simultanément.',
+                ]);
+            }
+
+            $data['position'] = $data['position'] > 0
+                ? $data['position']
+                : (((int) HeroSlide::query()->max('position')) + 1);
+
+            HeroSlide::create($data);
+            $this->reindexPositions();
+        });
 
         return redirect()->route('admin.hero-slides.index')->with('success', 'Slide Hero créée et optimisée en WebP/AVIF.');
     }
@@ -89,8 +102,12 @@ class AdminHeroSlideController extends Controller
         ]);
     }
 
-    public function update(UpdateHeroSlideRequest $request, HeroSlide $heroSlide, HeroImageService $imageService): RedirectResponse
-    {
+    public function update(
+        UpdateHeroSlideRequest $request,
+        HeroSlide $heroSlide,
+        HeroImageService $imageService,
+        HeroSlideSequenceLock $sequenceLock
+    ): RedirectResponse {
         Gate::authorize('update', $heroSlide);
 
         $data = $this->extractPayload($request);
@@ -115,43 +132,77 @@ class AdminHeroSlideController extends Controller
             $data['image_mobile_variants'] = $processedMobile['variants'];
         }
 
-        $heroSlide->update($data);
-        $this->reindexPositions();
+        $sequenceLock->run(function () use ($heroSlide, $data): void {
+            $currentSlide = HeroSlide::query()->findOrFail($heroSlide->id);
+
+            if (! $currentSlide->is_active && $data['is_active'] && ! $this->hasActiveCapacity($currentSlide)) {
+                throw ValidationException::withMessages([
+                    'is_active' => 'Limite atteinte : 5 slides actives maximum sont autorisées simultanément.',
+                ]);
+            }
+
+            $currentSlide->update($data);
+            $this->reindexPositions();
+        });
 
         return redirect()->route('admin.hero-slides.index')->with('success', 'Slide Hero mise à jour.');
     }
 
-    public function toggle(HeroSlide $heroSlide): RedirectResponse
+    public function toggle(HeroSlide $heroSlide, HeroSlideSequenceLock $sequenceLock): RedirectResponse
     {
         Gate::authorize('update', $heroSlide);
 
-        if (! $heroSlide->is_active) {
-            $activeCount = HeroSlide::query()->where('is_active', true)->count();
-            if ($activeCount >= HeroSlide::MAX_ACTIVE_SLIDES) {
-                return redirect()
-                    ->route('admin.hero-slides.index')
-                    ->with('error', 'Blocage : 5 slides actives maximum sont autorisées.');
+        $isActive = $sequenceLock->run(function () use ($heroSlide): ?bool {
+            $currentSlide = HeroSlide::query()->findOrFail($heroSlide->id);
+
+            if (! $currentSlide->is_active && ! $this->hasActiveCapacity($currentSlide)) {
+                return null;
             }
+
+            $currentSlide->update(['is_active' => ! $currentSlide->is_active]);
+
+            return $currentSlide->is_active;
+        });
+
+        if ($isActive === null) {
+            return redirect()
+                ->route('admin.hero-slides.index')
+                ->with('error', 'Blocage : 5 slides actives maximum sont autorisées.');
         }
 
-        $heroSlide->update(['is_active' => ! $heroSlide->is_active]);
-
-        return redirect()
-            ->route('admin.hero-slides.index')
-            ->with('success', $heroSlide->is_active ? 'Slide activée.' : 'Slide désactivée.');
+        return redirect()->route('admin.hero-slides.index')
+            ->with('success', $isActive ? 'Slide activée.' : 'Slide désactivée.');
     }
 
-    public function reorder(Request $request): JsonResponse|RedirectResponse
+    public function reorder(Request $request, HeroSlideSequenceLock $sequenceLock): JsonResponse|RedirectResponse
     {
         Gate::authorize('reorder', HeroSlide::class);
 
         $validated = $request->validate([
             'ids' => ['required', 'array', 'min:1'],
-            'ids.*' => ['integer', 'exists:hero_slides,id'],
+            'ids.*' => ['integer', 'distinct', 'exists:hero_slides,id'],
         ]);
 
-        DB::transaction(function () use ($validated): void {
-            foreach (array_values($validated['ids']) as $index => $id) {
+        $ids = array_map('intval', $validated['ids']);
+
+        $sequenceLock->run(function () use ($ids): void {
+            $existingIds = HeroSlide::query()
+                ->orderBy('id')
+                ->lockForUpdate()
+                ->pluck('id')
+                ->map(fn ($id) => (int) $id)
+                ->all();
+            $submittedIds = $ids;
+            sort($existingIds, SORT_NUMERIC);
+            sort($submittedIds, SORT_NUMERIC);
+
+            if ($submittedIds !== $existingIds) {
+                throw ValidationException::withMessages([
+                    'ids' => 'La liste doit contenir chaque slide existante une seule fois.',
+                ]);
+            }
+
+            foreach ($ids as $index => $id) {
                 HeroSlide::query()->where('id', $id)->update(['position' => $index + 1]);
             }
         });
@@ -165,13 +216,22 @@ class AdminHeroSlideController extends Controller
         return redirect()->route('admin.hero-slides.index')->with('success', 'Ordre des slides mis à jour.');
     }
 
-    public function destroy(HeroSlide $heroSlide, HeroImageService $imageService): RedirectResponse
-    {
+    public function destroy(
+        HeroSlide $heroSlide,
+        HeroImageService $imageService,
+        HeroSlideSequenceLock $sequenceLock
+    ): RedirectResponse {
         Gate::authorize('delete', $heroSlide);
 
-        $imageService->deleteSlideAssets($heroSlide);
-        $heroSlide->delete();
-        $this->reindexPositions();
+        $deletedSlide = $sequenceLock->run(function () use ($heroSlide): HeroSlide {
+            $currentSlide = HeroSlide::query()->findOrFail($heroSlide->id);
+            $currentSlide->delete();
+            $this->reindexPositions();
+
+            return $currentSlide;
+        });
+
+        $imageService->deleteSlideAssets($deletedSlide);
 
         return redirect()->route('admin.hero-slides.index')->with('success', 'Slide Hero et ses variantes supprimées.');
     }
@@ -211,5 +271,16 @@ class AdminHeroSlideController extends Controller
             }
         }
         HeroSlide::clearHeroCache();
+    }
+
+    private function hasActiveCapacity(?HeroSlide $except = null): bool
+    {
+        $query = HeroSlide::query()->where('is_active', true);
+
+        if ($except !== null) {
+            $query->where('id', '!=', $except->id);
+        }
+
+        return $query->count() < HeroSlide::MAX_ACTIVE_SLIDES;
     }
 }

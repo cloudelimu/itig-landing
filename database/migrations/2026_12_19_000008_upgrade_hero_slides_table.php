@@ -74,6 +74,10 @@ return new class extends Migration
         });
 
         Schema::table('hero_slides', function (Blueprint $table) {
+            if (Schema::hasColumn('hero_slides', 'sort_order')) {
+                $table->dropIndex(['sort_order']);
+            }
+
             $drops = array_values(array_filter([
                 Schema::hasColumn('hero_slides', 'eyebrow') ? 'eyebrow' : null,
                 Schema::hasColumn('hero_slides', 'subtitle') ? 'subtitle' : null,

@@ -115,34 +115,47 @@
                 opacity: 0.28;
             }
 
-            /* Welding forge letter reveal */
-            .forge-char {
+            /* Staggered text reveal */
+            .hero-title-char {
                 display: inline-block;
                 opacity: 0.14;
-                color: rgba(255, 255, 255, 0.45);
-                text-shadow: none;
-                transition: opacity 220ms ease, color 360ms ease, text-shadow 360ms ease;
+                transition: opacity 220ms ease;
             }
 
-            .forge-char.is-forging {
+            .hero-title-char.is-revealed {
                 opacity: 1;
-                color: #ffffff;
-                text-shadow: 0 0 18px #ffffff, 0 0 34px var(--itig-sky);
-            }
-
-            .forge-char.is-cooling {
-                opacity: 1;
-                color: var(--itig-sky);
-                text-shadow: 0 0 12px rgba(143, 208, 240, 0.7);
-            }
-
-            .forge-char.is-forged {
-                opacity: 1;
-                color: inherit;
-                text-shadow: none;
             }
 
             @media (prefers-reduced-motion: reduce) {
+                .hero-pin {
+                    height: auto !important;
+                }
+
+                .hero-stage {
+                    position: relative;
+                    height: auto;
+                    min-height: 0;
+                    overflow: visible;
+                }
+
+                .hero-slide {
+                    position: relative;
+                    inset: auto;
+                    min-height: 100svh;
+                    opacity: 1;
+                    visibility: visible;
+                    transition: none !important;
+                }
+
+                .hero-slide > .relative.z-10 {
+                    height: auto;
+                    min-height: 100svh;
+                }
+
+                .hero-controls-ui {
+                    display: none !important;
+                }
+
                 .hero-photo-real-wrap {
                     clip-path: inset(0 0 0 0) !important;
                     transition: none !important;
@@ -160,13 +173,11 @@
                 }
 
                 .hero-slide {
-                    transition: opacity 150ms ease !important;
+                    transition: none !important;
                 }
 
-                .forge-char {
+                .hero-title-char {
                     opacity: 1 !important;
-                    color: inherit !important;
-                    text-shadow: none !important;
                     transition: none !important;
                 }
             }
@@ -209,18 +220,11 @@
         data-slide-count="{{ $n }}"
         class="hero-pin {{ $isPinned ? '' : 'hero-pin--single' }}"
         @if ($isPinned)
-            style="height: calc(100vh + ({{ $n }} - 1 + 0.5) * 85vh); height: calc(100svh + ({{ $n }} - 1 + 0.5) * 85svh);"
+            style="height: calc(100vh + {{ $n * 85 }}vh); height: calc(100svh + {{ $n * 85 }}svh);"
         @endif
         aria-label="Présentation principale de l'ITIG Don Bosco"
     >
         <div class="stage hero-stage">
-            {{-- Canvas d'étincelles (particules plafonnées, pause hors écran / onglet caché) --}}
-            <canvas
-                data-hero-sparks
-                class="pointer-events-none absolute inset-0 z-20 w-full h-full"
-                aria-hidden="true"
-            ></canvas>
-
             {{-- Annonce accessibilité lors du changement de slide --}}
             <div data-hero-live class="sr-only" aria-live="polite" aria-atomic="true">
                 Slide 1 sur {{ $n }}
@@ -245,7 +249,6 @@
                     data-hero-slide="{{ $index }}"
                     data-preload-src="{{ $preloadSrc }}"
                     class="hero-slide {{ $isFirst ? 'is-active' : '' }}"
-                    @if (! $isFirst) inert @endif
                     aria-label="Slide {{ $index + 1 }} sur {{ $n }} : {{ $slide->plainTitle() }}"
                 >
                     {{-- Couche 1 : Fond dominant + Bleu de plan --}}
@@ -348,13 +351,13 @@
                             <h1
                                 class="font-[Montserrat] font-extrabold text-[clamp(2rem,5vw,4.35rem)] leading-[1.05] tracking-[-0.03em] text-white max-w-[18ch]"
                                 aria-label="{{ $slide->plainTitle() }}"
-                                @if ($slide->forge_title) data-forge-title="1" @endif
+                                @if ($slide->forge_title) data-title-reveal="1" @endif
                             >{!! $slide->formattedTitleHtml() !!}</h1>
                         @else
                             <h2
                                 class="font-[Montserrat] font-extrabold text-[clamp(1.85rem,4.6vw,4rem)] leading-[1.06] tracking-[-0.03em] text-white max-w-[18ch]"
                                 aria-label="{{ $slide->plainTitle() }}"
-                                @if ($slide->forge_title) data-forge-title="1" @endif
+                                @if ($slide->forge_title) data-title-reveal="1" @endif
                             >{!! $slide->formattedTitleHtml() !!}</h2>
                         @endif
 

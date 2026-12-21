@@ -20,8 +20,6 @@
     --color-itig-ink: #111827;
     --color-itig-slate: #1e293b;
     --color-itig-muted: #475569;
-
-    --ease-forge: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @layer base {

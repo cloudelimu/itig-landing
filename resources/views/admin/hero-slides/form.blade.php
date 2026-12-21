@@ -280,7 +280,7 @@
                         @checked(old('forge_title', $slide->forge_title))
                         class="w-4 h-4 accent-[#134e6f]"
                     >
-                    Titre forgé (étincelles &amp; soudure lettre par lettre)
+                    Révélation du titre (apparition progressive des lettres)
                 </label>
             </div>
 

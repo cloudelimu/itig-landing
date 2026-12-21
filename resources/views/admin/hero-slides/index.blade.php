@@ -77,7 +77,7 @@
                             @endif
                             @if ($slide->forge_title)
                                 <span class="text-[10px] uppercase tracking-[0.1em] px-1.5 py-0.5 bg-[#0f4c75]/10 text-[#0f4c75] font-medium">
-                                    Forge
+                                    Révélation
                                 </span>
                             @endif
                             @if ($slide->is_active)
@@ -144,6 +144,7 @@
             </div>
         @endforelse
     </div>
+    <p class="mt-3 text-sm text-[#475569]" data-order-status role="status" aria-live="polite"></p>
 
     <script>
         document.addEventListener('DOMContentLoaded', () => {
@@ -152,9 +153,12 @@
 
             const reorderUrl = list.dataset.reorderUrl;
             const csrf = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content');
+            const orderStatus = document.querySelector('[data-order-status]');
             let dragged = null;
+            let pendingOrder = Promise.resolve();
+            let latestOrderVersion = 0;
 
-            const persistOrder = async () => {
+            const persistOrder = () => {
                 const items = Array.from(list.querySelectorAll('[data-slide-id]'));
                 const ids = items.map((el, idx) => {
                     const badge = el.querySelector('[data-pos-badge]');
@@ -162,14 +166,31 @@
                     return Number(el.dataset.slideId);
                 });
 
-                await fetch(reorderUrl, {
-                    method: 'PATCH',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'Accept': 'application/json',
-                        'X-CSRF-TOKEN': csrf,
-                    },
-                    body: JSON.stringify({ ids }),
+                const orderVersion = ++latestOrderVersion;
+                if (orderStatus) orderStatus.textContent = 'Enregistrement de l’ordre…';
+
+                pendingOrder = pendingOrder.then(async () => {
+                    const response = await fetch(reorderUrl, {
+                        method: 'PATCH',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Accept': 'application/json',
+                            'X-CSRF-TOKEN': csrf,
+                        },
+                        body: JSON.stringify({ ids }),
+                    });
+
+                    if (!response.ok) {
+                        throw new Error('Order could not be saved.');
+                    }
+
+                    if (orderStatus && orderVersion === latestOrderVersion) {
+                        orderStatus.textContent = 'Ordre enregistré.';
+                    }
+                }).catch(() => {
+                    if (orderStatus && orderVersion === latestOrderVersion) {
+                        orderStatus.textContent = 'Impossible d’enregistrer l’ordre. Rechargez la page pour retrouver l’ordre sauvegardé.';
+                    }
                 });
             };
 
